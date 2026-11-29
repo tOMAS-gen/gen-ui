@@ -20,6 +20,7 @@ export function Dialog({
   children,
   footer,
   allowOverflow,
+  closeDisabled,
   className,
 }: {
   open: boolean;
@@ -31,6 +32,8 @@ export function Dialog({
   footer?: ReactNode;
   /** Deja que un popover interno se desborde del rectángulo del diálogo. */
   allowOverflow?: boolean;
+  /** No se puede cerrar por ahora (p. ej. mientras envía): la X queda deshabilitada y Esc y el fondo no avisan. */
+  closeDisabled?: boolean;
   className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -64,10 +67,10 @@ export function Dialog({
       onCancel={(e) => {
         if (e.target !== e.currentTarget) return;
         e.preventDefault();
-        onClose();
+        if (!closeDisabled) onClose();
       }}
       onClick={(e) => {
-        if (e.target === ref.current) onClose();
+        if (e.target === ref.current && !closeDisabled) onClose();
       }}
     >
       <div className="dialog-body">
@@ -75,7 +78,7 @@ export function Dialog({
           <h2 id={titleId} className="dialog-title">
             {title}
           </h2>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label={labels.close}>
+          <button type="button" className="icon-btn" onClick={onClose} disabled={closeDisabled} aria-label={labels.close}>
             <X size={18} />
           </button>
         </div>

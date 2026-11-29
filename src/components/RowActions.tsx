@@ -83,7 +83,9 @@ export function RowActions({
 
 /**
  * Columna de acciones para `DataTable`: encabezado "Acciones" sólo para lectores de pantalla,
- * alineada a la derecha. `render` devuelve un `<RowActions>` (o lo que haga falta).
+ * alineada a la derecha, `interactive` (con `onRowClick`, el link de la fila pasa a la primera
+ * celda) y `pinned` (fija al borde derecho cuando la tabla scrollea, p. ej. en móvil).
+ * `render` devuelve un `<RowActions>` (o lo que haga falta).
  *
  * ```tsx
  * columns={[...cols, rowActionsColumn((s) => <RowActions label={s.name} primary={…} items={[…]} />)]}
@@ -94,6 +96,8 @@ export function rowActionsColumn<T>(render: (row: T) => ReactNode, { key = "acti
     key,
     header: <RowActionsHeader text={header} />,
     align: "right",
+    interactive: true,
+    pinned: true,
     render,
   };
 }

@@ -327,4 +327,59 @@ describe("ReasonDialog: casos de borde", () => {
     expect(onClose).not.toHaveBeenCalled();
     expect(field().hasAttribute("readonly")).toBe(false);
   });
+
+  it("mientras envía la X queda deshabilitada", async () => {
+    const pendiente = deferred();
+    render(<Harness onConfirm={() => pendiente.promise} />);
+    const x = screen.getByRole("button", { name: "Cerrar" });
+    expect(x.hasAttribute("disabled")).toBe(false);
+    fireEvent.change(field(), { target: { value: "creada por error" } });
+    fireEvent.click(confirmButton());
+    expect(x.hasAttribute("disabled")).toBe(true);
+    await act(async () => pendiente.resolve());
+  });
+
+  it("el mismo error del campo dos veces seguidas cambia la región viva (se vuelve a anunciar)", () => {
+    render(<Harness onConfirm={vi.fn()} />);
+    const live = () => document.querySelector('[aria-live="assertive"]')!.textContent;
+    fireEvent.click(confirmButton());
+    const primero = live();
+    fireEvent.click(confirmButton());
+    const segundo = live();
+    expect(primero?.trim()).toBe("Contá el motivo.");
+    expect(segundo?.trim()).toBe("Contá el motivo.");
+    expect(segundo).not.toBe(primero);
+  });
+
+  it("el mismo error del servidor dos veces seguidas monta un aviso nuevo", async () => {
+    render(<Harness onConfirm={() => Promise.reject(new Error("Sin conexión."))} />);
+    fireEvent.change(field(), { target: { value: "creada por error" } });
+    await act(async () => {
+      fireEvent.click(confirmButton());
+    });
+    const primero = screen.getByRole("alert");
+    await act(async () => {
+      fireEvent.click(confirmButton());
+    });
+    const segundo = screen.getByRole("alert");
+    expect(segundo.textContent).toContain("Sin conexión.");
+    expect(segundo).not.toBe(primero);
+  });
+});
+
+describe("Dialog closeDisabled", () => {
+  it("deshabilita la X y Esc y el fondo no avisan", () => {
+    const onClose = vi.fn();
+    render(
+      <Dialog open onClose={onClose} title="Enviando" closeDisabled>
+        contenido
+      </Dialog>,
+    );
+    expect(screen.getByRole("button", { name: "Cerrar" }).hasAttribute("disabled")).toBe(true);
+    const cancel = new Event("cancel", { cancelable: true });
+    fireEvent(screen.getByRole("dialog"), cancel);
+    expect(cancel.defaultPrevented).toBe(true);
+    fireEvent.click(screen.getByRole("dialog"));
+    expect(onClose).not.toHaveBeenCalled();
+  });
 });

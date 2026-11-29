@@ -90,7 +90,11 @@ export function ReasonDialog({
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const [value, setValue] = useState("");
   const [invalid, setInvalid] = useState<string | null>(null);
+  // Cuántas veces se marcó un error del campo: el mismo mensaje dos veces seguidas se vuelve a anunciar.
+  const [invalidCount, setInvalidCount] = useState(0);
   const [serverError, setServerError] = useState<string | null>(null);
+  // Cada error del servidor monta un aviso nuevo (`role="alert"`): el mismo mensaje repetido se vuelve a anunciar.
+  const [serverErrorCount, setServerErrorCount] = useState(0);
   const [sending, setSending] = useState(false);
   const sendingRef = useRef(false);
   // Cada apertura es una sesión: la respuesta de un envío de una apertura anterior (si el consumidor
@@ -122,6 +126,7 @@ export function ReasonDialog({
     const message = reasonError(value, { required, minLength, maxLength }, labels);
     if (message) {
       setInvalid(message);
+      setInvalidCount((n) => n + 1);
       fieldRef.current?.focus();
       return;
     }
@@ -141,6 +146,7 @@ export function ReasonDialog({
       if (mine !== session.current) return;
       sendingRef.current = false;
       setSending(false);
+      setServerErrorCount((n) => n + 1);
       setServerError((err instanceof Error ? err.message : typeof err === "string" ? err : "") || labels.actionFailed);
       fieldRef.current?.focus();
     }
@@ -159,6 +165,7 @@ export function ReasonDialog({
       onClose={close}
       title={title}
       description={description}
+      closeDisabled={sending}
       footer={
         <>
           <Button type="button" onClick={close} disabled={sending}>
@@ -171,10 +178,15 @@ export function ReasonDialog({
       }
     >
       <form id={formId} className="form-stack" onSubmit={(e) => void submit(e)} noValidate aria-busy={sending || undefined}>
-        {serverError && <InlineAlert tone="danger">{serverError}</InlineAlert>}
-        {/* El error del campo no es una región viva: con el foco ya en el campo, esto lo anuncia. */}
+        {serverError && (
+          <InlineAlert key={serverErrorCount} tone="danger">
+            {serverError}
+          </InlineAlert>
+        )}
+        {/* El error del campo no es una región viva: con el foco ya en el campo, esto lo anuncia.
+            Un espacio duro alterno cambia el texto para que el mismo error repetido se vuelva a leer. */}
         <span className="visually-hidden" aria-live="assertive">
-          {invalid}
+          {invalid ? `${invalid}${invalidCount % 2 ? "\u00a0" : ""}` : ""}
         </span>
         <Field
           id={fieldId}

@@ -269,7 +269,8 @@ Cada pantalla se puede compartir por URL, por ejemplo:
   error queda en el campo (`aria-invalid`, anunciado) y el foco vuelve a él. El contador muestra cuánto queda.
 - Teclado: el foco arranca en el campo; Enter confirma, Shift+Enter agrega un renglón; Esc, la X, el fondo o
   Cancelar cierran. Foco atrapado y retorno de foco los da el `<dialog>` nativo.
-- Enviando: spinner en el botón, el campo queda de sólo lectura y no se puede cerrar hasta la respuesta.
+- Enviando: spinner en el botón, el campo queda de sólo lectura y no se puede cerrar hasta la respuesta (la X se
+  deshabilita: `Dialog` suma `closeDisabled`). Un error repetido, del campo o del servidor, se vuelve a anunciar.
 - `reasonError(valor, { required, minLength, maxLength })` valida igual fuera del diálogo. Los textos salen de
   `labels` (`reason`, `reasonRequired`, `reasonTooShort` con `{min}`, `reasonTooLong` con `{max}`, `actionFailed`).
 - `PromptDialog` sigue igual: es para un valor (renombrar). Para un motivo, `ReasonDialog`.
@@ -299,8 +300,13 @@ Cada pantalla se puede compartir por URL, por ejemplo:
 
 - `primary`: botón chico (`danger` en rojo, `disabled`, `icon`) o link con `href` (`ButtonLink`). `items`: los
   `MenuItem` del `Menu` (`danger`, `disabled`, `icon`). Sin ítems no hay menú; sin nada, no muestra nada.
-- `rowActionsColumn(render, { key, header })` arma la columna: alineada a la derecha y con el encabezado «Acciones»
-  sólo para lectores de pantalla.
+- `rowActionsColumn(render, { key, header })` arma la columna: alineada a la derecha, con el encabezado «Acciones»
+  sólo para lectores de pantalla, `interactive` y `pinned`.
+- `DataColumn` suma dos opciones. `interactive`: la celda tiene controles propios; con `onRowClick` la fila deja de
+  ser un link (no puede haber botones dentro de un link) y el link, con el nombre de `rowLabel` y Enter, pasa a la
+  primera celda; los clicks y Enter de la celda no abren la fila. `pinned`: la columna queda fija al borde derecho
+  cuando la tabla scrollea (en móvil, las acciones siguen a la vista); su fondo es `--surface`, el de los paneles.
+- Un `ReasonDialog` abierto desde una fila va fuera de la tabla (como en la galería), no dentro de la celda.
 - `Dialog` suma `aria-describedby` cuando tiene `description`, y Esc ahora sólo avisa con `onClose`: el diálogo se
   cierra cuando `open` pasa a `false` (igual que antes para quien cierra en `onClose`). Si el navegador lo cierra
   igual (Chrome manda un Esc repetido como no cancelable) y `open` sigue en `true`, se vuelve a abrir. Quien pide

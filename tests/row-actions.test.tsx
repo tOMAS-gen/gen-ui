@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DataTable } from "../src/components/DataTable";
@@ -156,5 +158,104 @@ describe("RowActions", () => {
     const col = rowActionsColumn(() => null, { key: "acciones", header: "Gestionar" });
     expect(col.key).toBe("acciones");
     expect(col.align).toBe("right");
+  });
+});
+
+describe("DataTable con una columna interactiva", () => {
+  it("la fila deja de ser un link: el link (con su nombre) pasa a la primera celda y no contiene controles", () => {
+    render(<Table onRowClick={vi.fn()} onRestart={vi.fn()} onDelete={vi.fn()} />);
+    const row = screen.getByText("gen-node-01").closest("tr")!;
+    expect(row.getAttribute("role")).toBeNull();
+    expect(row.hasAttribute("tabindex")).toBe(false);
+    const link = screen.getByRole("link", { name: "Abrir gen-node-01" });
+    expect(link.closest("td")).toBe(row.querySelector("td"));
+    expect(link.getAttribute("tabindex")).toBe("0");
+    // Ningún link tiene adentro botones u otros links (controles anidados).
+    for (const l of screen.getAllByRole("link")) {
+      expect(within(l).queryAllByRole("button")).toHaveLength(0);
+    }
+  });
+
+  it("el link de la celda abre la fila con Enter y la fila sigue respondiendo al click", () => {
+    const onRowClick = vi.fn();
+    render(<Table onRowClick={onRowClick} onRestart={vi.fn()} onDelete={vi.fn()} />);
+    fireEvent.keyDown(screen.getByRole("link", { name: "Abrir gen-node-02" }), { key: "Enter" });
+    expect(onRowClick).toHaveBeenLastCalledWith(SERVERS[1]);
+    fireEvent.click(screen.getByText("gen-node-01").closest("tr")!.querySelectorAll("td")[0]);
+    expect(onRowClick).toHaveBeenLastCalledWith(SERVERS[0]);
+    expect(onRowClick).toHaveBeenCalledTimes(2);
+  });
+
+  it("los clicks en la celda interactiva (también fuera de los botones) no abren la fila", () => {
+    const onRowClick = vi.fn();
+    render(<Table onRowClick={onRowClick} onRestart={vi.fn()} onDelete={vi.fn()} />);
+    const actionsCell = screen.getByRole("group", { name: "Acciones: gen-node-01" }).closest("td")!;
+    fireEvent.click(actionsCell);
+    fireEvent.keyDown(actionsCell, { key: "Enter" });
+    expect(onRowClick).not.toHaveBeenCalled();
+  });
+
+  it("una columna interactiva propia (sin RowActions) también saca sus clicks de la fila", () => {
+    const onRowClick = vi.fn();
+    const onVerify = vi.fn();
+    render(
+      <DataTable
+        rows={SERVERS}
+        rowKey={(s) => s.id}
+        onRowClick={onRowClick}
+        columns={[
+          { key: "name", header: "Servidor", render: (s: Server) => s.name },
+          { key: "check", header: "Verificar", interactive: true, render: (s: Server) => <button onClick={() => onVerify(s)}>Verificar</button> },
+        ]}
+      />,
+    );
+    fireEvent.click(screen.getAllByRole("button", { name: "Verificar" })[0]);
+    expect(onVerify).toHaveBeenCalledWith(SERVERS[0]);
+    expect(onRowClick).not.toHaveBeenCalled();
+    // Sin rowLabel, el link se nombra con el contenido de la celda.
+    expect(screen.getByRole("link", { name: "gen-node-01" })).toBeTruthy();
+  });
+
+  it("sin columnas interactivas la fila sigue siendo el link, como antes", () => {
+    render(
+      <DataTable
+        rows={SERVERS}
+        rowKey={(s) => s.id}
+        onRowClick={vi.fn()}
+        rowLabel={(s) => `Abrir ${s.name}`}
+        columns={[{ key: "name", header: "Servidor", render: (s: Server) => s.name }]}
+      />,
+    );
+    expect(screen.getByRole("link", { name: "Abrir gen-node-01" }).tagName).toBe("TR");
+  });
+
+  it("sin onRowClick no hay links y la columna de acciones no cambia nada más", () => {
+    render(
+      <DataTable
+        rows={SERVERS}
+        rowKey={(s) => s.id}
+        columns={[{ key: "name", header: "Servidor", render: (s: Server) => s.name }, rowActionsColumn((s: Server) => <RowActions label={s.name} primary={{ label: "Ver", onSelect: () => {} }} />)]}
+      />,
+    );
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+  });
+
+  it("la columna de acciones queda fija al borde derecho (encabezado y celdas)", () => {
+    render(<Table onRowClick={vi.fn()} onRestart={vi.fn()} onDelete={vi.fn()} />);
+    expect(screen.getByRole("columnheader", { name: "Acciones" }).className).toContain("data-table-pinned");
+    const cell = screen.getByRole("group", { name: "Acciones: gen-node-01" }).closest("td")!;
+    expect(cell.className).toContain("data-table-pinned");
+    expect(screen.getByText("gen-node-01").closest("td")!.className).toBe("");
+    const col = rowActionsColumn(() => null);
+    expect(col.interactive).toBe(true);
+    expect(col.pinned).toBe(true);
+  });
+
+  it("el CSS fija la columna con sticky a la derecha y con fondo propio", () => {
+    const css = readFileSync(path.resolve(__dirname, "../src/styles/components/table.css"), "utf8");
+    const rule = css.match(/\.data-table \.data-table-pinned \{([^}]*)\}/)?.[1] ?? "";
+    expect(rule).toContain("position: sticky");
+    expect(rule).toContain("right: 0");
+    expect(rule).toContain("background: var(--surface)");
   });
 });
