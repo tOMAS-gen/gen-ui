@@ -5,7 +5,7 @@ import { InlineAlert } from "./Alert";
 import { Button } from "./Button";
 import { Dialog } from "./Dialog";
 import { Field, Textarea } from "./Field";
-import { useLabels, type GenUILabels } from "./Provider";
+import { DEFAULT_LABELS, useLabels, type GenUILabels } from "./Provider";
 import { useToast } from "./Toast";
 
 export type ReasonDialogProps = {
@@ -48,11 +48,7 @@ const fill = (text: string, values: Record<string, number>) => text.replace(/\{(
 export function reasonError(
   value: string,
   { required = true, minLength = 3, maxLength = 500 }: { required?: boolean; minLength?: number; maxLength?: number } = {},
-  labels: Pick<GenUILabels, "reasonRequired" | "reasonTooShort" | "reasonTooLong"> = {
-    reasonRequired: "Contá el motivo.",
-    reasonTooShort: "Contá el motivo con al menos {min} caracteres.",
-    reasonTooLong: "El motivo puede tener hasta {max} caracteres.",
-  },
+  labels: Pick<GenUILabels, "reasonRequired" | "reasonTooShort" | "reasonTooLong"> = DEFAULT_LABELS,
 ): string | null {
   const reason = value.trim();
   if (!reason) return required ? labels.reasonRequired : null;
@@ -97,11 +93,15 @@ export function ReasonDialog({
   const [serverError, setServerError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const sendingRef = useRef(false);
+  // Cada apertura es una sesión: la respuesta de un envío de una apertura anterior (si el consumidor
+  // cerró a la fuerza y volvió a abrir) no debe cerrar ni marcar error en la nueva.
+  const session = useRef(0);
 
   // Cada apertura empieza de cero. El efecto del hijo (`Dialog` → showModal) corre antes que
   // éste, así que el foco al campo queda después de que el navegador abrió el modal.
   useEffect(() => {
     if (!open) return;
+    session.current += 1;
     setValue("");
     setInvalid(null);
     setServerError(null);
@@ -129,13 +129,16 @@ export function ReasonDialog({
     setServerError(null);
     setSending(true);
     sendingRef.current = true;
+    const mine = session.current;
     try {
       await onConfirm(value.trim());
+      if (mine !== session.current) return;
       sendingRef.current = false;
       setSending(false);
       if (successMessage) toast(successMessage, "success");
       onClose();
     } catch (err) {
+      if (mine !== session.current) return;
       sendingRef.current = false;
       setSending(false);
       setServerError((err instanceof Error ? err.message : typeof err === "string" ? err : "") || labels.actionFailed);
@@ -144,7 +147,8 @@ export function ReasonDialog({
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+    // Safari avisa el Enter que cierra la composición (IME) con `isComposing` en false y keyCode 229.
+    if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing || e.keyCode === 229) return;
     e.preventDefault();
     void submit();
   };

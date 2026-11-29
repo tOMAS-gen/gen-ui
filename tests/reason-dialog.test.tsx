@@ -270,3 +270,61 @@ describe("exportaciones", () => {
     expect(typeof paquete.PromptDialog).toBe("function");
   });
 });
+
+describe("ReasonDialog: casos de borde", () => {
+  it("doble clic en confirmar envía una sola vez", async () => {
+    const pendiente = deferred();
+    const onConfirm = vi.fn(() => pendiente.promise);
+    render(<Harness onConfirm={onConfirm} />);
+    fireEvent.change(field(), { target: { value: "se vendió el equipo" } });
+    fireEvent.click(confirmButton());
+    fireEvent.click(confirmButton());
+    fireEvent.keyDown(field(), { key: "Enter", repeat: true });
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    await act(async () => pendiente.resolve());
+  });
+
+  it("el Enter que cierra la composición del IME no confirma (también en Safari, keyCode 229)", () => {
+    const onConfirm = vi.fn();
+    render(<Harness onConfirm={onConfirm} />);
+    fireEvent.change(field(), { target: { value: "にほんご" } });
+    fireEvent.keyDown(field(), { key: "Enter", isComposing: true });
+    fireEvent.keyDown(field(), { key: "Enter", keyCode: 229 });
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
+
+  it("10.000 caracteres pegados: no envía y avisa el tope", () => {
+    const onConfirm = vi.fn();
+    render(<Harness onConfirm={onConfirm} />);
+    fireEvent.change(field(), { target: { value: "x".repeat(10_000) } });
+    fireEvent.click(confirmButton());
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(screen.getAllByText("El motivo puede tener hasta 500 caracteres.").length).toBeGreaterThan(0);
+  });
+
+  it("la respuesta de un envío viejo no cierra ni marca error en una apertura nueva", async () => {
+    const pendiente = deferred();
+    let cerrarALaFuerza!: () => void;
+    let abrir!: () => void;
+    const onClose = vi.fn();
+    function Forzado() {
+      const [open, setOpen] = useState(true);
+      cerrarALaFuerza = () => setOpen(false);
+      abrir = () => setOpen(true);
+      return (
+        <ToastProvider>
+          <ReasonDialog open={open} onClose={onClose} title="Anular" confirmLabel="Anular" onConfirm={() => pendiente.promise} />
+        </ToastProvider>
+      );
+    }
+    render(<Forzado />);
+    fireEvent.change(field(), { target: { value: "otro acuerdo" } });
+    fireEvent.click(screen.getByRole("button", { name: "Anular" }));
+    act(() => cerrarALaFuerza());
+    act(() => abrir());
+    await act(async () => pendiente.reject(new Error("Falló el viejo")));
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(field().hasAttribute("readonly")).toBe(false);
+  });
+});

@@ -99,6 +99,37 @@ describe("RowActions", () => {
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
+  it("Enter en un ítem del menú (que va en un portal) tampoco navega la fila", () => {
+    const onRowClick = vi.fn();
+    render(<Table onRowClick={onRowClick} onRestart={vi.fn()} onDelete={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Más acciones: gen-node-01" }));
+    const item = within(screen.getByRole("menu")).getByRole("menuitem", { name: "Ver registros" });
+    expect(document.activeElement).toBe(item);
+    fireEvent.keyDown(item, { key: "ArrowDown" });
+    fireEvent.keyDown(document.activeElement!, { key: "Enter" });
+    fireEvent.keyDown(document.activeElement!, { key: " " });
+    expect(onRowClick).not.toHaveBeenCalled();
+  });
+
+  it("con muchas filas no monta ningún menú hasta que se abre uno", () => {
+    const rows = Array.from({ length: 300 }, (_, i) => ({ id: `s${i}`, name: `nodo-${i}` }));
+    render(
+      <DataTable
+        rows={rows}
+        rowKey={(r) => r.id}
+        onRowClick={() => {}}
+        columns={[
+          { key: "name", header: "Servidor", render: (r) => r.name },
+          rowActionsColumn((r: { name: string }) => <RowActions label={r.name} items={[{ label: "Borrar", onSelect: () => {} }]} />),
+        ]}
+      />,
+    );
+    expect(screen.queryAllByRole("menu")).toHaveLength(0);
+    expect(screen.queryAllByRole("menuitem")).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: "Más acciones: nodo-150" }));
+    expect(screen.getAllByRole("menu")).toHaveLength(1);
+  });
+
   it("principal con href es un link; destructiva va en rojo", () => {
     render(<RowActions label="Pago 42" primary={{ label: "Ver", href: "/pagos/42" }} />);
     const link = screen.getByRole("link", { name: "Ver: Pago 42" });

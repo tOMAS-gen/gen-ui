@@ -302,7 +302,10 @@ Cada pantalla se puede compartir por URL, por ejemplo:
 - `rowActionsColumn(render, { key, header })` arma la columna: alineada a la derecha y con el encabezado «Acciones»
   sólo para lectores de pantalla.
 - `Dialog` suma `aria-describedby` cuando tiene `description`, y Esc ahora sólo avisa con `onClose`: el diálogo se
-  cierra cuando `open` pasa a `false` (igual que antes para quien cierra en `onClose`).
+  cierra cuando `open` pasa a `false` (igual que antes para quien cierra en `onClose`). Si el navegador lo cierra
+  igual (Chrome manda un Esc repetido como no cancelable) y `open` sigue en `true`, se vuelve a abrir. Quien pide
+  confirmación antes de cerrar (`requestClose` de genwork) ya no queda con `open` en `true` y el diálogo oculto.
+- Diálogos anidados: Esc o el cierre del de adentro ya no cierran también el de afuera.
 
 Origen del CSS: `scripts/extract-genwork-css.py` registra qué rangos de `genwork/src/app/globals.css` se
 extrajeron para la v0.1.0.

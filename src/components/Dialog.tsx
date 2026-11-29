@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { cx } from "../lib/cx";
 import { X } from "./icons";
 import { useLabels } from "./Provider";
@@ -37,13 +37,15 @@ export function Dialog({
   const titleId = useId();
   const descriptionId = useId();
   const labels = useLabels();
+  // Cuenta los cierres del navegador: si `open` sigue en true después de avisar, se vuelve a abrir.
+  const [nativeCloses, setNativeCloses] = useState(0);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     if (open && !el.open) el.showModal();
     if (!open && el.open) el.close();
-  }, [open]);
+  }, [open, nativeCloses]);
 
   return (
     <dialog
@@ -51,8 +53,16 @@ export function Dialog({
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       className={cx("dialog", allowOverflow && "dialog--overflow-visible", className)}
-      onClose={onClose}
+      // React propaga `close` y `cancel` por el árbol: los de un diálogo anidado no son de éste.
+      onClose={(e) => {
+        if (e.target !== e.currentTarget) return;
+        onClose();
+        // Chrome cierra igual con un Esc repetido (llega `cancel` no cancelable): si quien lo usa no
+        // pasó `open` a false, el diálogo vuelve, en vez de quedar oculto con `open` en true.
+        setNativeCloses((n) => n + 1);
+      }}
       onCancel={(e) => {
+        if (e.target !== e.currentTarget) return;
         e.preventDefault();
         onClose();
       }}
