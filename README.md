@@ -162,9 +162,9 @@ Cada pantalla se puede compartir por URL, por ejemplo:
 | Formularios | `Field`, `Input`, `PasswordInput`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `SearchInput`, `DatePicker`, `OtpInput`, `Combobox`, `ColorPicker`, `ColorField`, `CharLimit`, `MoneyInput`, `FileUpload` |
 | Dos pasos | `QrCode`, `BackupCodes`, `CopyButton` |
 | Código | `InlineCode`, `CodeBlock` |
-| Feedback | `ToastProvider`/`useToast`/`showToast`, `InlineAlert`, `Dialog`, `showConfirm`, `PromptDialog` (`RenameDialog`), `Skeleton`, `EmptyState`, `ProgressBar`, `ProgressRing` |
+| Feedback | `ToastProvider`/`useToast`/`showToast`, `InlineAlert`, `Dialog`, `showConfirm`, `PromptDialog` (`RenameDialog`), `ReasonDialog`, `Skeleton`, `EmptyState`, `ProgressBar`, `ProgressRing` |
 | Navegación | `AppShell`, `SidebarNav`, `NavSection`, `NavItem`, `NavGroup`, `NavSubItem`, `SidebarProfile`, `SidebarLogout`, `Tabs`, `RouteTabs`, `SegmentedControl`, `ViewSwitch`, `Breadcrumbs`, `Pagination`, `Menu` |
-| Página y datos | `PageHeader`, `PageStack`, `SectionPanel`, `SectionLabel`, `RecordList`, `RecordRow`, `DescriptionList`, `StatsBar`, `StatCard`, `Toolbar`, `ToolbarFilterField`, `FilterPill`, `DataTable`, `Timeline` |
+| Página y datos | `PageHeader`, `PageStack`, `SectionPanel`, `SectionLabel`, `RecordList`, `RecordRow`, `DescriptionList`, `StatsBar`, `StatCard`, `Toolbar`, `ToolbarFilterField`, `FilterPill`, `DataTable`, `RowActions`, `Timeline` |
 | Tema y acceso | `GenUIProvider`, `ThemeScript`, `useTheme`, `ThemeToggle`, `AuthLayout`, `AuthSplit`, `GoogleButton` |
 
 ### Importes, archivos y línea de tiempo (0.5.0)
@@ -241,6 +241,77 @@ Cada pantalla se puede compartir por URL, por ejemplo:
 - Con el menú contraído el ícono no se ve: el tooltip dice «›genstock (se abre en otra pestaña)».
 - `active` sigue funcionando igual: si la pantalla actual es la del destino, la fila se marca (el ícono externo toma
   el color de la fila activa).
+
+### Diálogo con motivo y acciones de fila (0.8.0)
+
+```tsx
+// Confirmar una acción escribiendo el motivo (queda en el historial): revocar, anular, suspender…
+<ReasonDialog
+  open={revocando}
+  onClose={() => setRevocando(false)}
+  title="¿Revocar la licencia?"
+  description="El inventario queda en bloqueo parcial en su próxima renovación."
+  confirmLabel="Revocar"
+  danger                         // botón rojo
+  hint="Queda en el historial."  // ayuda bajo el campo (la etiqueta es «Motivo»; se cambia con `label`)
+  successMessage="Licencia revocada."
+  onConfirm={async (motivo) => {
+    const r = await revocarAction(licencia.id, motivo);
+    if (!r.ok) throw new Error(r.error); // el diálogo queda abierto y lo muestra adentro
+    router.refresh();
+  }}
+/>
+// Si resuelve, se cierra solo (llama a onClose). `required={false}` para un motivo opcional
+// (onConfirm recibe ""). `minLength` (3) y `maxLength` (500) por defecto, sin contar espacios de los bordes.
+```
+
+- Validación al confirmar: vacío → «Contá el motivo.», corto → «…al menos 3 caracteres.», largo → «…hasta 500». El
+  error queda en el campo (`aria-invalid`, anunciado) y el foco vuelve a él. El contador muestra cuánto queda.
+- Teclado: el foco arranca en el campo; Enter confirma, Shift+Enter agrega un renglón; Esc, la X, el fondo o
+  Cancelar cierran. Foco atrapado y retorno de foco los da el `<dialog>` nativo.
+- Enviando: spinner en el botón, el campo queda de sólo lectura y no se puede cerrar hasta la respuesta (la X se
+  deshabilita: `Dialog` suma `closeDisabled`). Un error repetido, del campo o del servidor, se vuelve a anunciar.
+- `reasonError(valor, { required, minLength, maxLength })` valida igual fuera del diálogo. Los textos salen de
+  `labels` (`reason`, `reasonRequired`, `reasonTooShort` con `{min}`, `reasonTooLong` con `{max}`, `actionFailed`).
+- `PromptDialog` sigue igual: es para un valor (renombrar). Para un motivo, `ReasonDialog`.
+
+```tsx
+// Acciones de una fila: una principal a la vista y el resto en un menú ⋮.
+<DataTable
+  rows={servidores}
+  rowKey={(s) => s.id}
+  onRowClick={(s) => router.push(`/servidores/${s.id}`)} // los clicks y Enter en las acciones no abren la fila
+  columns={[
+    { key: "nombre", header: "Servidor", render: (s) => s.nombre },
+    rowActionsColumn((s) => (
+      <RowActions
+        label={s.nombre} // «Reiniciar: gen-node-01», «Más acciones: gen-node-01»
+        primary={{ label: "Reiniciar", onSelect: () => reiniciar(s), disabled: !s.enLinea }}
+        items={[
+          { label: "Ver registros", onSelect: () => verRegistros(s) },
+          puedeRenombrar && { label: "Renombrar", onSelect: () => renombrar(s) }, // false/null se omiten
+          { label: "Dar de baja", onSelect: () => setDandoDeBaja(s), danger: true },
+        ]}
+      />
+    )),
+  ]}
+/>
+```
+
+- `primary`: botón chico (`danger` en rojo, `disabled`, `icon`) o link con `href` (`ButtonLink`). `items`: los
+  `MenuItem` del `Menu` (`danger`, `disabled`, `icon`). Sin ítems no hay menú; sin nada, no muestra nada.
+- `rowActionsColumn(render, { key, header })` arma la columna: alineada a la derecha, con el encabezado «Acciones»
+  sólo para lectores de pantalla, `interactive` y `pinned`.
+- `DataColumn` suma dos opciones. `interactive`: la celda tiene controles propios; con `onRowClick` la fila deja de
+  ser un link (no puede haber botones dentro de un link) y el link, con el nombre de `rowLabel` y Enter, pasa a la
+  primera celda; los clicks y Enter de la celda no abren la fila. `pinned`: la columna queda fija al borde derecho
+  cuando la tabla scrollea (en móvil, las acciones siguen a la vista); su fondo es `--surface`, el de los paneles.
+- Un `ReasonDialog` abierto desde una fila va fuera de la tabla (como en la galería), no dentro de la celda.
+- `Dialog` suma `aria-describedby` cuando tiene `description`, y Esc ahora sólo avisa con `onClose`: el diálogo se
+  cierra cuando `open` pasa a `false` (igual que antes para quien cierra en `onClose`). Si el navegador lo cierra
+  igual (Chrome manda un Esc repetido como no cancelable) y `open` sigue en `true`, se vuelve a abrir. Quien pide
+  confirmación antes de cerrar (`requestClose` de genwork) ya no queda con `open` en `true` y el diálogo oculto.
+- Diálogos anidados: Esc o el cierre del de adentro ya no cierran también el de afuera.
 
 Origen del CSS: `scripts/extract-genwork-css.py` registra qué rangos de `genwork/src/app/globals.css` se
 extrajeron para la v0.1.0.

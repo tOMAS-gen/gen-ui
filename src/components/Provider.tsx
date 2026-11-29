@@ -34,6 +34,18 @@ export type GenUILabels = {
   loading: string;
   /** Se agrega al nombre accesible de un link que se abre en otra pestaña. */
   opensInNewTab: string;
+  /** Botón ⋮ de `RowActions` con el resto de las acciones de la fila. */
+  moreActions: string;
+  /** Etiqueta del campo de `ReasonDialog`. */
+  reason: string;
+  /** `ReasonDialog`: el motivo es obligatorio y quedó vacío. */
+  reasonRequired: string;
+  /** `ReasonDialog`: motivo más corto que `minLength`. `{min}` se reemplaza por el número. */
+  reasonTooShort: string;
+  /** `ReasonDialog`: motivo más largo que `maxLength`. `{max}` se reemplaza por el número. */
+  reasonTooLong: string;
+  /** Error genérico cuando una acción falla sin mensaje. */
+  actionFailed: string;
 };
 
 export const DEFAULT_LABELS: GenUILabels = {
@@ -63,6 +75,12 @@ export const DEFAULT_LABELS: GenUILabels = {
   noResults: "Sin resultados",
   loading: "Cargando…",
   opensInNewTab: "se abre en otra pestaña",
+  moreActions: "Más acciones",
+  reason: "Motivo",
+  reasonRequired: "Contá el motivo.",
+  reasonTooShort: "Contá el motivo con al menos {min} caracteres.",
+  reasonTooLong: "El motivo puede tener hasta {max} caracteres.",
+  actionFailed: "No se pudo completar. Probá de nuevo.",
 };
 
 const DefaultLink: LinkComponent = (props) => <a {...props} />;

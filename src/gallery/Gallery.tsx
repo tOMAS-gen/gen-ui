@@ -44,8 +44,11 @@ import {
   PromptDialog,
   QrCode,
   Radio,
+  ReasonDialog,
   RecordList,
   RecordRow,
+  RowActions,
+  rowActionsColumn,
   SectionPanel,
   SegmentedControl,
   Select,
@@ -183,6 +186,8 @@ export function Gallery({ heading = "Componentes", showThemeToggle = true }: { h
   const [color, setColor] = useState<string | null>("#e52713");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [promptOpen, setPromptOpen] = useState(false);
+  const [reasonFor, setReasonFor] = useState<"revocar" | "reanudar" | "falla" | null>(null);
+  const [revoking, setRevoking] = useState<Server | null>(null);
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
   const [checked, setChecked] = useState(true);
@@ -578,6 +583,17 @@ export function Gallery({ heading = "Componentes", showThemeToggle = true }: { h
             { key: "status", header: "Estado", render: (s) => <StatusPill tone={STATUS[s.status].tone} dot>{STATUS[s.status].label}</StatusPill> },
             { key: "cpu", header: "CPU", render: (s) => <ProgressBar value={s.cpu} size="sm" tone={s.cpu > 80 ? "warning" : "accent"} /> },
             { key: "services", header: "Servicios", align: "right", render: (s) => <span className="num">{s.services}</span> },
+            rowActionsColumn((s: Server) => (
+              <RowActions
+                label={s.name}
+                primary={{ label: "Reiniciar", icon: <RefreshCw size={16} />, disabled: s.status === "offline", onSelect: () => toast(`Reinicio de ${s.name} simulado`, "success") }}
+                items={[
+                  { label: "Ver registros", icon: <FileText size={18} />, onSelect: () => toast(`Registros de ${s.name}`) },
+                  s.status !== "offline" && { label: "Renombrar", icon: <Pencil size={18} />, onSelect: () => setPromptOpen(true) },
+                  { label: "Dar de baja", icon: <Trash2 size={18} />, danger: true, onSelect: () => setRevoking(s) },
+                ]}
+              />
+            )),
           ]}
           rows={SERVERS}
           rowKey={(s) => s.id}
@@ -668,6 +684,52 @@ export function Gallery({ heading = "Componentes", showThemeToggle = true }: { h
           <Button onClick={() => setPromptOpen(true)}>Renombrar…</Button>
           <Button onClick={() => void showConfirm("¿Dar de baja el servicio?", { title: "Dar de baja", danger: true, confirmLabel: "Dar de baja" })}>Confirmación</Button>
         </Row>
+        <Row>
+          <Button variant="danger" onClick={() => setReasonFor("revocar")}>Revocar con motivo…</Button>
+          <Button onClick={() => setReasonFor("reanudar")}>Reanudar con motivo…</Button>
+          <Button onClick={() => setReasonFor("falla")}>Motivo con error del servidor</Button>
+        </Row>
+        <ReasonDialog
+          open={reasonFor === "revocar"}
+          onClose={() => setReasonFor(null)}
+          title="¿Revocar la licencia?"
+          description="El inventario queda en bloqueo parcial en su próxima renovación: vende, pero no edita."
+          confirmLabel="Revocar"
+          danger
+          hint="Queda en el historial."
+          successMessage="Licencia revocada (simulado)."
+          onConfirm={() => new Promise((r) => setTimeout(r, 900))}
+        />
+        <ReasonDialog
+          open={reasonFor === "reanudar"}
+          onClose={() => setReasonFor(null)}
+          title="Reanudar el túnel"
+          description="Vuelve a conectar solo, con la misma dirección."
+          confirmLabel="Reanudar"
+          required={false}
+          hint="Queda en el historial de la licencia."
+          successMessage="Túnel reanudado (simulado)."
+          onConfirm={() => new Promise((r) => setTimeout(r, 600))}
+        />
+        <ReasonDialog
+          open={reasonFor === "falla"}
+          onClose={() => setReasonFor(null)}
+          title="Anular el pago"
+          confirmLabel="Anular"
+          danger
+          hint="Queda en el historial; deja de contar como deuda."
+          onConfirm={() => new Promise((_, reject) => setTimeout(() => reject(new Error("El pago ya estaba confirmado: no se puede anular.")), 600))}
+        />
+        <ReasonDialog
+          open={revoking !== null}
+          onClose={() => setRevoking(null)}
+          title={`¿Dar de baja ${revoking?.name ?? ""}?`}
+          description="Se apaga y deja de recibir tráfico. Sus datos se conservan."
+          confirmLabel="Dar de baja"
+          danger
+          successMessage={`${revoking?.name ?? ""} quedó dado de baja (simulado).`}
+          onConfirm={() => new Promise((r) => setTimeout(r, 700))}
+        />
         <Dialog
           open={dialogOpen}
           onClose={() => setDialogOpen(false)}

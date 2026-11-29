@@ -1,6 +1,6 @@
 "use client";
 
-import type { KeyboardEvent, ReactNode } from "react";
+import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { cx } from "../lib/cx";
 
 export type DataColumn<T> = {
@@ -10,11 +10,20 @@ export type DataColumn<T> = {
   /** Clase de la celda (`col-primary`, `col-chips`, `num`…). */
   className?: string;
   align?: "left" | "right" | "center";
+  /**
+   * La celda tiene controles propios (botones, menú). Con `onRowClick`, la fila deja de ser un link
+   * (no puede haber controles dentro de un link): el link pasa a la primera celda que no es
+   * interactiva, y los clicks y Enter de esta celda no abren la fila.
+   */
+  interactive?: boolean;
+  /** Queda fija al borde derecho cuando la tabla scrollea (p. ej. las acciones en móvil). Va última. */
+  pinned?: boolean;
 };
 
 /**
  * Tabla de datos con scroll horizontal propio. Si se pasa `onRowClick`, cada
- * fila es navegable con teclado (Enter) y se anuncia como link.
+ * fila es navegable con teclado (Enter) y se anuncia como link. Si alguna
+ * columna es `interactive`, el link es la primera celda (no toda la fila).
  */
 export function DataTable<T>({
   columns,
@@ -37,6 +46,21 @@ export function DataTable<T>({
   empty?: ReactNode;
   className?: string;
 }) {
+  // Con controles en la fila, el link no puede envolverlos: pasa a la primera celda no interactiva.
+  const linkColumn = onRowClick && columns.some((c) => c.interactive) ? columns.find((c) => !c.interactive)?.key : undefined;
+  const rowIsLink = Boolean(onRowClick) && linkColumn === undefined;
+  const openOnEnter = (row: T) => (e: KeyboardEvent<HTMLElement>) => {
+    if (e.key === "Enter") onRowClick?.(row);
+  };
+  // Lo que pasa adentro de una celda interactiva es de sus controles, no de la fila.
+  const stopRow = {
+    onClick: (e: MouseEvent) => e.stopPropagation(),
+    onKeyDown: (e: KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") e.stopPropagation();
+    },
+  };
+  const cellClass = (c: DataColumn<T>) => cx(c.pinned && "data-table-pinned") || undefined;
+
   return (
     <div className="table-scroll-wrapper">
       <table className={cx("data-table", !onRowClick && "data-table-static", className)}>
@@ -44,7 +68,7 @@ export function DataTable<T>({
         <thead>
           <tr>
             {columns.map((c) => (
-              <th key={c.key} scope="col" style={c.align ? { textAlign: c.align } : undefined}>
+              <th key={c.key} scope="col" className={cellClass(c)} style={c.align ? { textAlign: c.align } : undefined}>
                 {c.header}
               </th>
             ))}
@@ -59,23 +83,32 @@ export function DataTable<T>({
             rows.map((row) => (
               <tr
                 key={rowKey(row)}
-                role={onRowClick ? "link" : undefined}
-                tabIndex={onRowClick ? 0 : undefined}
-                aria-label={onRowClick && rowLabel ? rowLabel(row) : undefined}
+                role={rowIsLink ? "link" : undefined}
+                tabIndex={rowIsLink ? 0 : undefined}
+                aria-label={rowIsLink && rowLabel ? rowLabel(row) : undefined}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
-                onKeyDown={
-                  onRowClick
-                    ? (e: KeyboardEvent<HTMLTableRowElement>) => {
-                        if (e.key === "Enter") onRowClick(row);
-                      }
-                    : undefined
-                }
+                onKeyDown={rowIsLink ? openOnEnter(row) : undefined}
               >
-                {columns.map((c) => (
-                  <td key={c.key} style={c.align ? { textAlign: c.align } : undefined}>
-                    {c.className ? <div className={c.className}>{c.render(row)}</div> : c.render(row)}
-                  </td>
-                ))}
+                {columns.map((c) => {
+                  const content = c.className ? <div className={c.className}>{c.render(row)}</div> : c.render(row);
+                  return (
+                    <td key={c.key} className={cellClass(c)} style={c.align ? { textAlign: c.align } : undefined} {...(c.interactive && onRowClick ? stopRow : {})}>
+                      {c.key === linkColumn ? (
+                        <div
+                          className="data-table-row-link"
+                          role="link"
+                          tabIndex={0}
+                          aria-label={rowLabel ? rowLabel(row) : undefined}
+                          onKeyDown={openOnEnter(row)}
+                        >
+                          {content}
+                        </div>
+                      ) : (
+                        content
+                      )}
+                    </td>
+                  );
+                })}
               </tr>
             ))
           )}

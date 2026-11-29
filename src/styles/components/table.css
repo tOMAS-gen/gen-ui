@@ -107,3 +107,44 @@
   font-family: var(--font-mono-stack);
   font-variant-numeric: tabular-nums;
 }
+
+/* Acciones de una fila (`RowActions`): la principal y el menú ⋮, en una línea. */
+.row-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  vertical-align: middle;
+  cursor: default;
+}
+
+/* Link de la fila en la primera celda, cuando la fila tiene controles propios (columna `interactive`). */
+.data-table-row-link {
+  width: fit-content;
+  max-width: 100%;
+  border-radius: var(--radius-sm);
+}
+.data-table-row-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Columna fija al borde derecho (`pinned`): las acciones quedan a la vista aunque la tabla scrollee. */
+.data-table .data-table-pinned {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  background: var(--surface);
+}
+.data-table thead .data-table-pinned {
+  background: var(--bg);
+}
+.data-table tbody tr:hover .data-table-pinned {
+  background: var(--hover-soft);
+}
+@media (max-width: 767px) {
+  /* En pantallas chicas la tabla suele scrollear: una línea separa la columna fija del resto. */
+  .data-table .data-table-pinned {
+    box-shadow: inset 1px 0 0 var(--border);
+  }
+}
