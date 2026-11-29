@@ -122,6 +122,51 @@ describe("ReasonDialog", () => {
     expect(screen.getByText("Licencia revocada.")).toBeTruthy();
   });
 
+  it("Enter con el campo vacío no hace nada: ni confirma ni marca error (destructivo y obligatorio)", () => {
+    const onConfirm = vi.fn();
+    render(<Harness onConfirm={onConfirm} />);
+    fireEvent.keyDown(field(), { key: "Enter" });
+    fireEvent.change(field(), { target: { value: "   " } });
+    fireEvent.keyDown(field(), { key: "Enter" });
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(field().getAttribute("aria-invalid")).toBeNull();
+    expect(screen.queryByText("Contá el motivo.")).toBeNull();
+    expect(screen.getByTestId("estado").textContent).toBe("abierto");
+  });
+
+  it("Enter con un motivo escrito pero corto no confirma y marca el error", () => {
+    const onConfirm = vi.fn();
+    render(<Harness onConfirm={onConfirm} />);
+    fireEvent.change(field(), { target: { value: "ab" } });
+    fireEvent.keyDown(field(), { key: "Enter" });
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(field().getAttribute("aria-invalid")).toBe("true");
+  });
+
+  it("opcional: Enter con el campo vacío no confirma; con el botón sí, y Enter confirma lo escrito", async () => {
+    const onConfirm = vi.fn().mockResolvedValue(undefined);
+    render(<Harness onConfirm={onConfirm} required={false} confirmLabel="Descartar" />);
+    fireEvent.keyDown(field(), { key: "Enter" });
+    fireEvent.change(field(), { target: { value: " \n " } });
+    fireEvent.keyDown(field(), { key: "Enter" });
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(screen.getByTestId("estado").textContent).toBe("abierto");
+
+    fireEvent.change(field(), { target: { value: "duplicado" } });
+    await act(async () => {
+      fireEvent.keyDown(field(), { key: "Enter" });
+    });
+    expect(onConfirm).toHaveBeenCalledWith("duplicado");
+  });
+
+  it("opcional: Enter vacío tampoco confirma si no es destructivo", () => {
+    const onConfirm = vi.fn();
+    render(<Harness onConfirm={onConfirm} required={false} danger={false} confirmLabel="Pedir" />);
+    fireEvent.keyDown(field(), { key: "Enter" });
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(screen.getByTestId("estado").textContent).toBe("abierto");
+  });
+
   it("Shift+Enter no confirma (agrega un renglón)", () => {
     const onConfirm = vi.fn();
     render(<Harness onConfirm={onConfirm} />);

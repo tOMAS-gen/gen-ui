@@ -24,7 +24,7 @@ export type ReasonDialogProps = {
   /** Ayuda bajo el campo ("Queda en el historial. El cliente no lo ve."). */
   hint?: ReactNode;
   placeholder?: string;
-  /** El motivo es obligatorio (por defecto). Con `false` se puede confirmar vacío y `onConfirm` recibe `""`. */
+  /** El motivo es obligatorio (por defecto). Con `false` se puede confirmar vacío (con el botón, no con Enter) y `onConfirm` recibe `""`. */
   required?: boolean;
   /** Mínimo de caracteres, sin contar espacios de los bordes (por defecto 3). Si es opcional, vale sólo cuando se escribe algo. */
   minLength?: number;
@@ -61,7 +61,9 @@ export function reasonError(
  * Confirmar una acción escribiendo el motivo (cancelar, anular, revocar, suspender…): el motivo
  * queda en el historial. No conoce la entidad: el consumidor pasa `onConfirm`.
  *
- * - Enter confirma y Shift+Enter agrega un renglón; Esc, la X o el fondo cancelan.
+ * - Enter confirma si hay un motivo escrito (si no es válido, marca el error); con el campo vacío no
+ *   hace nada, también cuando es opcional: confirmar sin motivo es sólo con el botón. Shift+Enter
+ *   agrega un renglón; Esc, la X o el fondo cancelan.
  * - Al abrir, el foco va al campo. La validación corre al confirmar: el error queda en el campo
  *   (`aria-invalid`, anunciado) y el foco vuelve a él.
  * - Mientras envía, el botón muestra el spinner, el campo queda de sólo lectura y no se puede cerrar.
@@ -156,6 +158,9 @@ export function ReasonDialog({
     // Safari avisa el Enter que cierra la composición (IME) con `isComposing` en false y keyCode 229.
     if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing || e.keyCode === 229) return;
     e.preventDefault();
+    // Con el campo vacío Enter no hace nada: confirmar sin motivo (o ver que falta) es sólo con el botón.
+    // Así un Enter suelto no descarta ni manda nada cuando el motivo es opcional.
+    if (!value.trim()) return;
     void submit();
   };
 
