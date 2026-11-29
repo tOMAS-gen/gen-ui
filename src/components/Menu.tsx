@@ -17,6 +17,8 @@ export interface MenuItem {
  * Menú contextual (⋮) accesible (research R6): botón + popover, Esc y click-fuera
  * cierran, aria-haspopup. `trigger` permite otro ícono (ej. hamburguesa del board).
  *
+ * Si todos los ítems están deshabilitados (o no hay ninguno), el botón queda deshabilitado.
+ *
  * El popover se renderiza en un portal (`document.body`) con posición `fixed`
  * calculada desde el botón: así no queda recortado por ancestros con overflow
  * (ej. el scroll horizontal del tablero, feature 042) en vez de quedar "atrapado"
@@ -39,11 +41,17 @@ export function Menu({
   const btnRef = useRef<HTMLButtonElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
 
+  // Sin ningún ítem habilitado no hay nada que elegir: el ⋮ queda deshabilitado (como un botón de
+  // acción no disponible), en vez de abrir un menú sin foco posible.
+  const allDisabled = items.every((item) => item.disabled);
+
+  const place = () => {
+    const rect = btnRef.current?.getBoundingClientRect();
+    if (rect) setPos({ top: rect.bottom + 4, right: window.innerWidth - rect.right });
+  };
+
   const toggleOpen = () => {
-    if (!open) {
-      const rect = btnRef.current?.getBoundingClientRect();
-      if (rect) setPos({ top: rect.bottom + 4, right: window.innerWidth - rect.right });
-    }
+    if (!open) place();
     setOpen((v) => !v);
   };
 
@@ -71,19 +79,35 @@ export function Menu({
         btnRef.current?.focus();
       }
     };
-    const onDismiss = () => setOpen(false);
+    // Scroll (incluido el horizontal del tablero o de una tabla) o resize: el menú sigue al botón.
+    // Sólo se cierra si el botón quedó fuera de la vista o tapado. Cerrarlo con cualquier scroll lo cerraba
+    // con el scroll que el navegador (o Playwright) hace para llevar el botón a la vista al abrirlo.
+    const onMove = (e: Event) => {
+      if (popRef.current && e.target instanceof Node && popRef.current.contains(e.target)) return;
+      const btn = btnRef.current;
+      if (!btn || !isInView(btn) || isCovered(btn, popRef.current)) {
+        // El foco estaba en un ítem: vuelve al ⋮ (sin traerlo a la vista) en vez de perderse en `body`.
+        if (popRef.current?.contains(document.activeElement)) btn?.focus({ preventScroll: true });
+        setOpen(false);
+        return;
+      }
+      place();
+    };
     document.addEventListener("mousedown", onDocClick);
     document.addEventListener("keydown", onKey);
-    // Scroll (incluido el horizontal del tablero) o resize invalidan la posición calculada.
-    window.addEventListener("scroll", onDismiss, true);
-    window.addEventListener("resize", onDismiss);
+    window.addEventListener("scroll", onMove, true);
+    window.addEventListener("resize", onMove);
     return () => {
       document.removeEventListener("mousedown", onDocClick);
       document.removeEventListener("keydown", onKey);
-      window.removeEventListener("scroll", onDismiss, true);
-      window.removeEventListener("resize", onDismiss);
+      window.removeEventListener("scroll", onMove, true);
+      window.removeEventListener("resize", onMove);
     };
   }, [open]);
+
+  useEffect(() => {
+    if (open && allDisabled) setOpen(false);
+  }, [open, allDisabled]);
 
   return (
     <div className={`menu-wrap ${className ?? ""}`}>
@@ -95,6 +119,7 @@ export function Menu({
         aria-expanded={open}
         aria-label={label ?? labels.actions}
         title={label ?? labels.actions}
+        disabled={allDisabled}
         onClick={toggleOpen}
       >
         {trigger ?? <MoreVertical size={20} />}
@@ -146,4 +171,33 @@ export function Menu({
         )}
     </div>
   );
+}
+
+const CLIPS = /^(auto|scroll|hidden|clip)$/;
+
+/** El botón sigue a la vista: dentro de la ventana y de cada ancestro que lo recorta (scroll u overflow). */
+function isInView(el: HTMLElement) {
+  const rect = el.getBoundingClientRect();
+  const visible = (box: { top: number; bottom: number; left: number; right: number }) =>
+    rect.bottom > box.top && rect.top < box.bottom && rect.right > box.left && rect.left < box.right;
+  if (!visible({ top: 0, left: 0, bottom: window.innerHeight, right: window.innerWidth })) return false;
+  for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
+    const { overflowX, overflowY } = getComputedStyle(node);
+    if (!CLIPS.test(overflowX) && !CLIPS.test(overflowY)) continue;
+    if (!visible(node.getBoundingClientRect())) return false;
+  }
+  return true;
+}
+
+/**
+ * Algo tapa el centro del botón: p. ej. la barra fija de `AppShell` (el menú, que va por encima,
+ * quedaría flotando sobre ella con el ⋮ escondido abajo) o el botón quedó con `visibility: hidden`.
+ */
+function isCovered(el: HTMLElement, pop: HTMLElement | null) {
+  const rect = el.getBoundingClientRect();
+  // Centro de la parte del botón que cae dentro de la ventana (si asoma apenas, el centro real queda afuera).
+  const x = (Math.max(rect.left, 0) + Math.min(rect.right, window.innerWidth)) / 2;
+  const y = (Math.max(rect.top, 0) + Math.min(rect.bottom, window.innerHeight)) / 2;
+  const hit = document.elementFromPoint?.(x, y);
+  return !!hit && !el.contains(hit) && !pop?.contains(hit);
 }

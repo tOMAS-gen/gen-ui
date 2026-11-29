@@ -267,7 +267,8 @@ Cada pantalla se puede compartir por URL, por ejemplo:
 
 - Validación al confirmar: vacío → «Contá el motivo.», corto → «…al menos 3 caracteres.», largo → «…hasta 500». El
   error queda en el campo (`aria-invalid`, anunciado) y el foco vuelve a él. El contador muestra cuánto queda.
-- Teclado: el foco arranca en el campo; Enter confirma, Shift+Enter agrega un renglón; Esc, la X, el fondo o
+- Teclado: el foco arranca en el campo; Enter confirma lo escrito (desde 0.8.1, con el campo vacío no hace nada),
+  Shift+Enter agrega un renglón; Esc, la X, el fondo o
   Cancelar cierran. Foco atrapado y retorno de foco los da el `<dialog>` nativo.
 - Enviando: spinner en el botón, el campo queda de sólo lectura y no se puede cerrar hasta la respuesta (la X se
   deshabilita: `Dialog` suma `closeDisabled`). Un error repetido, del campo o del servidor, se vuelve a anunciar.
@@ -312,6 +313,32 @@ Cada pantalla se puede compartir por URL, por ejemplo:
   igual (Chrome manda un Esc repetido como no cancelable) y `open` sigue en `true`, se vuelve a abrir. Quien pide
   confirmación antes de cerrar (`requestClose` de genwork) ya no queda con `open` en `true` y el diálogo oculto.
 - Diálogos anidados: Esc o el cierre del de adentro ya no cierran también el de afuera.
+
+### Enter sin motivo y menú ⋮ (0.8.1)
+
+Patch compatible: no cambia ninguna API.
+
+- `ReasonDialog`: Enter sólo confirma si hay un motivo escrito. Con el campo vacío (o sólo espacios) no hace nada,
+  sea el motivo obligatorio u opcional, destructivo o no: confirmar sin motivo es sólo con el botón, y en un
+  obligatorio el «Contá el motivo.» aparece al apretarlo. Antes, en un diálogo con `required={false}` («Descartar»,
+  «Pedir alojamiento») un Enter suelto confirmaba en el acto. Con algo escrito sigue igual: si es válido confirma y
+  si no (más corto que `minLength`), marca el error.
+- `Menu`: un scroll con el menú abierto ya no lo cierra; el menú sigue al botón y sólo se cierra si el botón queda
+  fuera de la vista (de la ventana o del contenedor que lo recorta, como el scroll de una tabla) o tapado (por
+  ejemplo, debajo de la barra fija de `AppShell`, sobre la que el menú quedaría flotando). Si el foco estaba en un
+  ítem, vuelve al ⋮. Antes se cerraba con el scroll que hace el navegador (o Playwright antes de un clic) para
+  llevar el botón a la vista.
+- `Menu` (y el ⋮ de `RowActions`): si todos los ítems están deshabilitados, el ⋮ queda deshabilitado, igual que una
+  acción principal no disponible, en vez de abrir un menú sin nada que elegir. Se sigue viendo, así la columna de
+  acciones queda alineada entre filas. Si se deshabilitan todos con el menú abierto, se cierra.
+
+Límites conocidos del `Menu` (ya estaban en 0.8.0):
+
+- Dentro de un `Dialog` no anda: el menú va en un portal a `body`, que con el `<dialog>` modal abierto queda debajo
+  de su capa superior e inerte. Para elegir entre acciones adentro de un diálogo, usar botones o un `Select`.
+- No se da vuelta al pie de la ventana: siempre abre hacia abajo del ⋮, así que en la última fila visible puede
+  quedar cortado hasta que se haga scroll. Tampoco se reubica si cambia el layout sin scroll (p. ej. aparecen filas
+  arriba con el menú abierto).
 
 Origen del CSS: `scripts/extract-genwork-css.py` registra qué rangos de `genwork/src/app/globals.css` se
 extrajeron para la v0.1.0.
