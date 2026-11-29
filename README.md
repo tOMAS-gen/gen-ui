@@ -324,8 +324,10 @@ Patch compatible: no cambia ninguna API.
   «Pedir alojamiento») un Enter suelto confirmaba en el acto. Con algo escrito sigue igual: si es válido confirma y
   si no (más corto que `minLength`), marca el error.
 - `Menu`: un scroll con el menú abierto ya no lo cierra; el menú sigue al botón y sólo se cierra si el botón queda
-  fuera de la vista (de la ventana o del contenedor que lo recorta, como el scroll de una tabla). Antes se cerraba
-  con el scroll que hace el navegador (o Playwright antes de un clic) para llevar el botón a la vista.
+  fuera de la vista (de la ventana o del contenedor que lo recorta, como el scroll de una tabla) o tapado (por
+  ejemplo, debajo de la barra fija de `AppShell`, sobre la que el menú quedaría flotando). Si el foco estaba en un
+  ítem, vuelve al ⋮. Antes se cerraba con el scroll que hace el navegador (o Playwright antes de un clic) para
+  llevar el botón a la vista.
 - `Menu` (y el ⋮ de `RowActions`): si todos los ítems están deshabilitados, el ⋮ queda deshabilitado, igual que una
   acción principal no disponible, en vez de abrir un menú sin nada que elegir. Se sigue viendo, así la columna de
   acciones queda alineada entre filas. Si se deshabilitan todos con el menú abierto, se cierra.

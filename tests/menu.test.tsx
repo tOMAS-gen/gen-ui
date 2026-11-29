@@ -6,6 +6,7 @@ import { RowActions } from "../src/components/RowActions";
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  delete (document as { elementFromPoint?: unknown }).elementFromPoint;
 });
 
 /** jsdom no tiene layout: el botón ⋮ ocupa el rectángulo que diga la prueba. */
@@ -61,6 +62,74 @@ describe("Menu", () => {
     scroller.getBoundingClientRect = () => ({ top: 0, bottom: 700, left: 0, right: 600 }) as DOMRect;
     fireEvent.scroll(scroller);
     expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("si se cierra porque el ⋮ salió de la vista, el foco vuelve al ⋮ sin traerlo a la vista", () => {
+    placeButton(300);
+    render(<Menu label="Más acciones" items={[{ label: "Bloquear", onSelect: () => {} }]} />);
+    fireEvent.click(trigger());
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Bloquear" }));
+    const focus = vi.spyOn(HTMLButtonElement.prototype, "focus");
+    placeButton(-200);
+    act(() => {
+      window.dispatchEvent(new Event("scroll"));
+    });
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(trigger());
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+
+  it("se cierra si el scroll deja el ⋮ tapado (bajo la barra fija de AppShell), en vez de flotar sobre ella", () => {
+    placeButton(300);
+    render(
+      <>
+        <header data-testid="barra" />
+        <Menu label="Más acciones" items={[{ label: "Bloquear", onSelect: () => {} }]} />
+      </>,
+    );
+    // Como el navegador: una barra fija de 40px arriba y `null` fuera de la ventana.
+    Object.defineProperty(document, "elementFromPoint", {
+      configurable: true,
+      value: (_x: number, y: number) => (y < 0 ? null : y < 40 ? screen.getByTestId("barra") : trigger()),
+    });
+    const scrollTo = (top: number) => {
+      placeButton(top);
+      act(() => {
+        window.dispatchEvent(new Event("scroll"));
+      });
+    };
+
+    for (const [top, abierto] of [
+      [200, true], // a la vista: el menú lo sigue
+      [10, false], // bajo la barra
+      [-28, false], // asoma 4px bajo la barra: su centro real ya está fuera de la ventana
+    ] as const) {
+      if (!screen.queryByRole("menu")) {
+        placeButton(300);
+        fireEvent.click(trigger());
+      }
+      scrollTo(top);
+      expect(!!screen.queryByRole("menu"), `⋮ en ${top}px`).toBe(abierto);
+    }
+  });
+
+  it("escucha scroll y resize sólo con el menú abierto: se quitan al cerrar y al desmontar", () => {
+    placeButton(300);
+    const add = vi.spyOn(window, "addEventListener");
+    const remove = vi.spyOn(window, "removeEventListener");
+    const listeners = (spy: typeof add) => spy.mock.calls.filter(([type]) => type === "scroll" || type === "resize");
+    const { unmount } = render(<Menu label="Más acciones" items={[{ label: "Bloquear", onSelect: () => {} }]} />);
+    expect(listeners(add)).toHaveLength(0);
+
+    fireEvent.click(trigger());
+    expect(listeners(add)).toHaveLength(2);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(listeners(remove)).toEqual(listeners(add));
+
+    fireEvent.click(trigger());
+    expect(listeners(add)).toHaveLength(4);
+    unmount();
+    expect(listeners(remove)).toEqual(listeners(add));
   });
 
   it("con todos los ítems deshabilitados el ⋮ queda deshabilitado y no abre", () => {

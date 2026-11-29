@@ -80,12 +80,14 @@ export function Menu({
       }
     };
     // Scroll (incluido el horizontal del tablero o de una tabla) o resize: el menú sigue al botón.
-    // Sólo se cierra si el botón quedó fuera de la vista. Cerrarlo con cualquier scroll lo cerraba
+    // Sólo se cierra si el botón quedó fuera de la vista o tapado. Cerrarlo con cualquier scroll lo cerraba
     // con el scroll que el navegador (o Playwright) hace para llevar el botón a la vista al abrirlo.
     const onMove = (e: Event) => {
       if (popRef.current && e.target instanceof Node && popRef.current.contains(e.target)) return;
       const btn = btnRef.current;
-      if (!btn || !isInView(btn)) {
+      if (!btn || !isInView(btn) || isCovered(btn, popRef.current)) {
+        // El foco estaba en un ítem: vuelve al ⋮ (sin traerlo a la vista) en vez de perderse en `body`.
+        if (popRef.current?.contains(document.activeElement)) btn?.focus({ preventScroll: true });
         setOpen(false);
         return;
       }
@@ -185,4 +187,17 @@ function isInView(el: HTMLElement) {
     if (!visible(node.getBoundingClientRect())) return false;
   }
   return true;
+}
+
+/**
+ * Algo tapa el centro del botón: p. ej. la barra fija de `AppShell` (el menú, que va por encima,
+ * quedaría flotando sobre ella con el ⋮ escondido abajo) o el botón quedó con `visibility: hidden`.
+ */
+function isCovered(el: HTMLElement, pop: HTMLElement | null) {
+  const rect = el.getBoundingClientRect();
+  // Centro de la parte del botón que cae dentro de la ventana (si asoma apenas, el centro real queda afuera).
+  const x = (Math.max(rect.left, 0) + Math.min(rect.right, window.innerWidth)) / 2;
+  const y = (Math.max(rect.top, 0) + Math.min(rect.bottom, window.innerHeight)) / 2;
+  const hit = document.elementFromPoint?.(x, y);
+  return !!hit && !el.contains(hit) && !pop?.contains(hit);
 }
