@@ -22,11 +22,13 @@ necesita algo que no está acá, primero se agrega a gen-ui y después se usa.
 | Búsqueda | `SearchInput` | `.search-input` | `.project-search` |
 | Selector de vista | `ViewSwitch` | `.view-switch` | `.project-view-switch` |
 | Tabla | `DataTable` | `.data-table` | `.project-table` |
+| Acciones de una fila | `RowActions` + `rowActionsColumn` | `.row-actions` | — (nuevo) |
 | Grilla de cards | `CardGrid` | `.card-grid` | `.project-grid` |
 | Card clickeable | `InteractiveCard` | `.card-interactive` + `.card-link` | `.project-card` + `.project-card-link` |
 | Autocompletar | `Combobox` | `.combobox` | `MemberSearchField` / `.member-search` |
 | Encabezado plegable | — | `.section-toggle` | `.sector-section-toggle` |
 | Diálogo de texto | `PromptDialog` | `.dialog` | `RenameDialog` (alias conservado) |
+| Diálogo con motivo | `ReasonDialog` | `.dialog` | — (nuevo; en gen saas, `ConMotivo` a mano) |
 | Avisos flotantes | `useToast` / `showToast` | `.toast-stack` | dos sistemas → uno |
 | Código de verificación | `OtpInput` | `.otp` | — (nuevo) |
 | QR de la app de autenticación | `QrCode` | `.qr-code` | — (nuevo) |

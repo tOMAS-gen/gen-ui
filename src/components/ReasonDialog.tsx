@@ -1,0 +1,201 @@
+"use client";
+
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { InlineAlert } from "./Alert";
+import { Button } from "./Button";
+import { Dialog } from "./Dialog";
+import { Field, Textarea } from "./Field";
+import { useLabels, type GenUILabels } from "./Provider";
+import { useToast } from "./Toast";
+
+export type ReasonDialogProps = {
+  open: boolean;
+  /** Cancelar, Esc, la X o el fondo. Mientras envía no se llama: el diálogo espera la respuesta. */
+  onClose: () => void;
+  title: string;
+  /** Qué pasa al confirmar. Lo leen los lectores de pantalla junto con el título. */
+  description?: ReactNode;
+  /** Texto del botón que confirma ("Revocar", "Suspender", "Sí, cancelarla"). */
+  confirmLabel: string;
+  /** Acción destructiva: el botón de confirmar va en rojo. */
+  danger?: boolean;
+  /** Etiqueta del campo (por defecto "Motivo"). */
+  label?: string;
+  /** Ayuda bajo el campo ("Queda en el historial. El cliente no lo ve."). */
+  hint?: ReactNode;
+  placeholder?: string;
+  /** El motivo es obligatorio (por defecto). Con `false` se puede confirmar vacío y `onConfirm` recibe `""`. */
+  required?: boolean;
+  /** Mínimo de caracteres, sin contar espacios de los bordes (por defecto 3). Si es opcional, vale sólo cuando se escribe algo. */
+  minLength?: number;
+  /** Tope de caracteres (por defecto 500). Muestra el contador bajo el campo. */
+  maxLength?: number;
+  /** Toast de éxito al terminar. Sin él, no hay toast (el consumidor puede mostrar el suyo en `onConfirm`). */
+  successMessage?: string;
+  /**
+   * Recibe el motivo sin espacios en los bordes. Si resuelve, el diálogo se cierra (`onClose`).
+   * Si lanza un error, queda abierto con lo escrito y muestra el mensaje adentro.
+   */
+  onConfirm: (reason: string) => Promise<void> | void;
+};
+
+const fill = (text: string, values: Record<string, number>) => text.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m));
+
+/**
+ * Valida un motivo con las reglas de `ReasonDialog`. Devuelve el mensaje de error o `null`.
+ * Exportada para validar igual en otra pantalla (o en pruebas).
+ */
+export function reasonError(
+  value: string,
+  { required = true, minLength = 3, maxLength = 500 }: { required?: boolean; minLength?: number; maxLength?: number } = {},
+  labels: Pick<GenUILabels, "reasonRequired" | "reasonTooShort" | "reasonTooLong"> = {
+    reasonRequired: "Contá el motivo.",
+    reasonTooShort: "Contá el motivo con al menos {min} caracteres.",
+    reasonTooLong: "El motivo puede tener hasta {max} caracteres.",
+  },
+): string | null {
+  const reason = value.trim();
+  if (!reason) return required ? labels.reasonRequired : null;
+  if (reason.length < minLength) return fill(labels.reasonTooShort, { min: minLength });
+  if (reason.length > maxLength) return fill(labels.reasonTooLong, { max: maxLength });
+  return null;
+}
+
+/**
+ * Confirmar una acción escribiendo el motivo (cancelar, anular, revocar, suspender…): el motivo
+ * queda en el historial. No conoce la entidad: el consumidor pasa `onConfirm`.
+ *
+ * - Enter confirma y Shift+Enter agrega un renglón; Esc, la X o el fondo cancelan.
+ * - Al abrir, el foco va al campo. La validación corre al confirmar: el error queda en el campo
+ *   (`aria-invalid`, anunciado) y el foco vuelve a él.
+ * - Mientras envía, el botón muestra el spinner, el campo queda de sólo lectura y no se puede cerrar.
+ * - Si `onConfirm` lanza, el mensaje se muestra adentro como aviso (`role="alert"`).
+ */
+export function ReasonDialog({
+  open,
+  onClose,
+  title,
+  description,
+  confirmLabel,
+  danger,
+  label,
+  hint,
+  placeholder,
+  required = true,
+  minLength = 3,
+  maxLength = 500,
+  successMessage,
+  onConfirm,
+}: ReasonDialogProps) {
+  const labels = useLabels();
+  const { toast } = useToast();
+  const formId = useId();
+  const fieldId = useId();
+  const fieldRef = useRef<HTMLTextAreaElement>(null);
+  const [value, setValue] = useState("");
+  const [invalid, setInvalid] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const sendingRef = useRef(false);
+
+  // Cada apertura empieza de cero. El efecto del hijo (`Dialog` → showModal) corre antes que
+  // éste, así que el foco al campo queda después de que el navegador abrió el modal.
+  useEffect(() => {
+    if (!open) return;
+    setValue("");
+    setInvalid(null);
+    setServerError(null);
+    setSending(false);
+    sendingRef.current = false;
+    fieldRef.current?.focus();
+  }, [open]);
+
+  // El `<dialog>` nativo avisa `close` también cuando lo cerramos nosotros (`open` ya en false):
+  // ese aviso no se repite hacia el consumidor.
+  const close = () => {
+    if (open && !sendingRef.current) onClose();
+  };
+
+  const submit = async (e?: FormEvent) => {
+    e?.preventDefault();
+    if (sendingRef.current) return;
+    const message = reasonError(value, { required, minLength, maxLength }, labels);
+    if (message) {
+      setInvalid(message);
+      fieldRef.current?.focus();
+      return;
+    }
+    setInvalid(null);
+    setServerError(null);
+    setSending(true);
+    sendingRef.current = true;
+    try {
+      await onConfirm(value.trim());
+      sendingRef.current = false;
+      setSending(false);
+      if (successMessage) toast(successMessage, "success");
+      onClose();
+    } catch (err) {
+      sendingRef.current = false;
+      setSending(false);
+      setServerError((err instanceof Error ? err.message : typeof err === "string" ? err : "") || labels.actionFailed);
+      fieldRef.current?.focus();
+    }
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+    e.preventDefault();
+    void submit();
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onClose={close}
+      title={title}
+      description={description}
+      footer={
+        <>
+          <Button type="button" onClick={close} disabled={sending}>
+            {labels.cancel}
+          </Button>
+          <Button type="submit" form={formId} variant={danger ? "danger" : "primary"} loading={sending}>
+            {confirmLabel}
+          </Button>
+        </>
+      }
+    >
+      <form id={formId} className="form-stack" onSubmit={(e) => void submit(e)} noValidate aria-busy={sending || undefined}>
+        {serverError && <InlineAlert tone="danger">{serverError}</InlineAlert>}
+        {/* El error del campo no es una región viva: con el foco ya en el campo, esto lo anuncia. */}
+        <span className="visually-hidden" aria-live="assertive">
+          {invalid}
+        </span>
+        <Field
+          id={fieldId}
+          label={label ?? labels.reason}
+          hint={hint}
+          error={invalid ?? undefined}
+          optional={!required}
+          charCount={{ length: value.length, max: maxLength }}
+        >
+          <Textarea
+            ref={fieldRef}
+            value={value}
+            rows={2}
+            maxLength={maxLength}
+            placeholder={placeholder}
+            readOnly={sending}
+            aria-required={required || undefined}
+            onChange={(e) => {
+              setValue(e.target.value);
+              if (invalid) setInvalid(null);
+            }}
+            onKeyDown={onKeyDown}
+          />
+        </Field>
+      </form>
+    </Dialog>
+  );
+}
