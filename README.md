@@ -332,5 +332,13 @@ Patch compatible: no cambia ninguna API.
   acción principal no disponible, en vez de abrir un menú sin nada que elegir. Se sigue viendo, así la columna de
   acciones queda alineada entre filas. Si se deshabilitan todos con el menú abierto, se cierra.
 
+Límites conocidos del `Menu` (ya estaban en 0.8.0):
+
+- Dentro de un `Dialog` no anda: el menú va en un portal a `body`, que con el `<dialog>` modal abierto queda debajo
+  de su capa superior e inerte. Para elegir entre acciones adentro de un diálogo, usar botones o un `Select`.
+- No se da vuelta al pie de la ventana: siempre abre hacia abajo del ⋮, así que en la última fila visible puede
+  quedar cortado hasta que se haga scroll. Tampoco se reubica si cambia el layout sin scroll (p. ej. aparecen filas
+  arriba con el menú abierto).
+
 Origen del CSS: `scripts/extract-genwork-css.py` registra qué rangos de `genwork/src/app/globals.css` se
 extrajeron para la v0.1.0.
