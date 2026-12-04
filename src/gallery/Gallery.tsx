@@ -29,6 +29,7 @@ import {
   IconButton,
   InlineAlert,
   InlineCode,
+  OneTimeSecret,
   Input,
   InteractiveCard,
   Kbd,
@@ -118,6 +119,9 @@ const TIMELINE_EVENTS = [
   { id: "e7", at: "2026-10-28T11:00:00Z", actor: "Sistema", title: "Cuenta creada" },
 ];
 
+/** Código de ejemplo de OneTimeSecret: no abre nada. Vence a los 5 minutos de abrir la galería. */
+const SAMPLE_PAIRING_CODE = "K7QX92MTR4HB";
+
 /** Valores de ejemplo de InlineCode y CodeBlock (el hash es el SHA-256 de "test"; la clave no existe). */
 const SAMPLE_HASH = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08";
 const SAMPLE_KEY_ID = "projects/gen-ejemplo/locations/global/keyRings/actualizaciones/cryptoKeys/firma/cryptoKeyVersions/1";
@@ -173,6 +177,8 @@ const STATUS = {
  */
 export function Gallery({ heading = "Componentes", showThemeToggle = true }: { heading?: string; showThemeToggle?: boolean }) {
   const { toast } = useToast();
+  // Vence a los 5 min de abrir la galería; en el servidor no hay hora fija (el componente recién cuenta al montar).
+  const [pairingExpiry] = useState(() => Date.now() + 5 * 60_000);
   const [tab, setTab] = useState("resumen");
   const [segment, setSegment] = useState<"dia" | "semana" | "mes">("semana");
   const [view, setView] = useState<"grid" | "list">("grid");
@@ -437,6 +443,16 @@ export function Gallery({ heading = "Componentes", showThemeToggle = true }: { h
           <div className="gallery-stack">
             <h3 className="gallery-subtitle">2. Guardá los códigos de respaldo</h3>
             <BackupCodes codes={BACKUP_CODES} heading="gen UI · persona@ejemplo.com" fileName="gen-ui-codigos-de-respaldo.txt" />
+          </div>
+        </div>
+        <div className="gallery-grid">
+          <div className="gallery-stack">
+            <h3 className="gallery-subtitle">Secreto que se muestra una sola vez</h3>
+            <OneTimeSecret value={SAMPLE_PAIRING_CODE} group={4} label="Código de vinculación" expiresAt={pairingExpiry} />
+          </div>
+          <div className="gallery-stack">
+            <h3 className="gallery-subtitle">Oculto hasta que se pide</h3>
+            <OneTimeSecret value={SAMPLE_PAIRING_CODE} group={4} label="Clave de acceso" revealable expiresAt={pairingExpiry} />
           </div>
         </div>
         <div className="gallery-stack">

@@ -62,3 +62,69 @@
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+
+/* OneTimeSecret: secreto que se muestra una sola vez. */
+.one-time-secret {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.one-time-secret-warning {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--color-warning) 35%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  font-size: var(--text-sm);
+}
+.one-time-secret-expired {
+  border-color: var(--border);
+  background: var(--field);
+  color: var(--muted);
+}
+.one-time-secret-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.one-time-secret-box {
+  flex: 1 1 14ch;
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+.one-time-secret-value {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25ch;
+  color: var(--text);
+  font-family: var(--font-mono-stack);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.one-time-secret-value.is-masked {
+  color: var(--muted);
+  filter: blur(3px);
+  user-select: none;
+}
+.is-expired .one-time-secret-box {
+  border-style: dashed;
+  opacity: 0.6;
+}
+.one-time-secret-timer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}

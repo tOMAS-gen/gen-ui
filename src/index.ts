@@ -29,6 +29,7 @@ export * from "./components/CopyButton";
 export * from "./components/Code";
 export * from "./components/QrCode";
 export * from "./components/BackupCodes";
+export * from "./components/OneTimeSecret";
 
 // Feedback
 export * from "./components/Toast";
