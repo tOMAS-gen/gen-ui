@@ -33,6 +33,7 @@ necesita algo que no está acá, primero se agrega a gen-ui y después se usa.
 | Código de verificación | `OtpInput` | `.otp` | — (nuevo) |
 | QR de la app de autenticación | `QrCode` | `.qr-code` | — (nuevo) |
 | Códigos de respaldo | `BackupCodes` | `.backup-codes` | — (nuevo) |
+| Secreto que se muestra una sola vez | `OneTimeSecret` | `.one-time-secret` | — (nuevo) |
 | Copiar al portapapeles | `CopyButton` | `.btn` | — (nuevo) |
 | Importe con moneda | `MoneyInput` | `.money-input` | — (nuevo) |
 | Subir archivos | `FileUpload` | `.file-upload` | — (nuevo) |

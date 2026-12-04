@@ -160,7 +160,7 @@ Cada pantalla se puede compartir por URL, por ejemplo:
 | --- | --- |
 | Base | `Button`, `ButtonLink`, `IconButton`, `LinkButton`, `Spinner`, `Card`, `CardGrid`, `InteractiveCard`, `Badge`, `StatusPill`, `Tag`, `ColorChip`, `ColorDot`, `Avatar`, `Kbd`, `Divider`, `BrandLogo` |
 | Formularios | `Field`, `Input`, `PasswordInput`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `SearchInput`, `DatePicker`, `OtpInput`, `Combobox`, `ColorPicker`, `ColorField`, `CharLimit`, `MoneyInput`, `FileUpload` |
-| Dos pasos | `QrCode`, `BackupCodes`, `CopyButton` |
+| Dos pasos y secretos | `QrCode`, `BackupCodes`, `OneTimeSecret`, `CopyButton` |
 | Código | `InlineCode`, `CodeBlock` |
 | Feedback | `ToastProvider`/`useToast`/`showToast`, `InlineAlert`, `Dialog`, `showConfirm`, `PromptDialog` (`RenameDialog`), `ReasonDialog`, `Skeleton`, `EmptyState`, `ProgressBar`, `ProgressRing` |
 | Navegación | `AppShell`, `SidebarNav`, `NavSection`, `NavItem`, `NavGroup`, `NavSubItem`, `SidebarProfile`, `SidebarLogout`, `Tabs`, `RouteTabs`, `SegmentedControl`, `ViewSwitch`, `Breadcrumbs`, `Pagination`, `Menu` |
@@ -227,6 +227,33 @@ Cada pantalla se puede compartir por URL, por ejemplo:
   `copiedLabel`.
 - `CodeBlock` es una región con nombre (`label`, o «Código») y con foco, para scrollear con el teclado.
 - Helper: `shortenMiddle(valor, max)`. `IconButton` suma `size="sm"` (28 px, con el área táctil de 44 px).
+
+### Secreto que se muestra una sola vez (0.9.0)
+
+```tsx
+// Código de vinculación, clave de API recién creada… El valor viene de la respuesta de la acción, no de la URL ni de storage.
+<OneTimeSecret
+  value={codigo}                    // "K7QX92MTR4HB"
+  expiresAt={respuesta.expires_at}  // absoluto: ISO 8601, epoch en ms o Date
+  label="Código de vinculación"
+  group={4}                         // se ve "K7QX 92MT R4HB"; se copia "K7QX92MTR4HB"
+  revealable                        // arranca oculto; el ojo lo muestra y lo oculta
+  onExpire={() => setCodigo(null)}  // acá se borra del estado de quien lo guarda
+  warning="Se muestra una sola vez. Cargalo en la terminal antes de cerrar."
+/>
+```
+
+- Bloque monoespaciado (`--font-mono-stack`), botón de copiar con «Copiado» anunciado (`aria-live`) y cuenta regresiva
+  «Vence en 04:32» (`role="timer"`, sin anunciar cada segundo). Al vencer, el valor **se borra del DOM** (no solo se
+  difumina), copiar y el ojo quedan deshabilitados, se muestra `expiredMessage` y una región `role="status"` avisa.
+- `warning` es el aviso fijo («Se muestra una sola vez…»): se cambia por cualquier nodo o se saca con `null`.
+- Sin `expiresAt` no hay cuenta regresiva. La cuenta usa el reloj del navegador: si puede estar desfasado respecto del
+  servidor, calculá `expiresAt` con la hora del cliente al recibir la respuesta.
+- **No persiste nada**: no toca localStorage, sessionStorage, cookies ni la URL, y no guarda el valor fuera de las props.
+  Quien lo usa tampoco debe dejarlo en un estado que sobreviva a una recarga (query string, storage, caché del router,
+  store persistido). Guardalo en un `useState` local, mostralo y descartalo en `onExpire`. Hasta montar en el navegador
+  el componente no dibuja el valor, así que no sale en el HTML del servidor.
+- Helpers: `formatRemaining(ms)` y `groupChars(valor, tamaño)`.
 
 ### Link del menú a otra pestaña (0.7.0)
 
