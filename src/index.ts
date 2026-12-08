@@ -30,6 +30,7 @@ export * from "./components/Code";
 export * from "./components/QrCode";
 export * from "./components/BackupCodes";
 export * from "./components/OneTimeSecret";
+export * from "./components/CopyField";
 
 // Feedback
 export * from "./components/Toast";
@@ -41,6 +42,7 @@ export * from "./components/Skeleton";
 export * from "./components/EmptyState";
 export * from "./components/ProgressBar";
 export * from "./components/ProgressRing";
+export * from "./components/UsageMeter";
 
 // Navegación y layout
 export * from "./components/AppShell";
@@ -54,6 +56,9 @@ export * from "./components/Toolbar";
 export * from "./components/DataTable";
 export * from "./components/RowActions";
 export * from "./components/Timeline";
+export * from "./components/DnsStatusBadge";
+export * from "./components/VersionList";
+export * from "./components/LogViewer";
 export * from "./components/Theme";
 export * from "./components/Auth";
 

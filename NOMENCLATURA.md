@@ -35,6 +35,11 @@ necesita algo que no está acá, primero se agrega a gen-ui y después se usa.
 | Códigos de respaldo | `BackupCodes` | `.backup-codes` | — (nuevo) |
 | Secreto que se muestra una sola vez | `OneTimeSecret` | `.one-time-secret` | — (nuevo) |
 | Copiar al portapapeles | `CopyButton` | `.btn` | — (nuevo) |
+| Valor de sólo lectura con «Copiar» | `CopyField` | `.copy-field` | — (nuevo) |
+| Estado de una regla DNS | `DnsStatusBadge` | `.dns-status` (sobre `.status-pill`) | — (nuevo) |
+| Medidor de uso (bytes, 80 % / 95 %) | `UsageMeter` | `.usage-meter` | — (nuevo) |
+| Versiones con «Volver a esta» | `VersionList` | `.version-list` | — (nuevo) |
+| Registro con scroll y seguir el final | `LogViewer` | `.log-viewer` | — (nuevo) |
 | Importe con moneda | `MoneyInput` | `.money-input` | — (nuevo) |
 | Subir archivos | `FileUpload` | `.file-upload` | — (nuevo) |
 | Línea de tiempo | `Timeline` | `.timeline` | — (nuevo) |

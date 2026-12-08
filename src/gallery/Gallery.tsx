@@ -10,6 +10,11 @@ import {
   Card,
   CardGrid,
   Checkbox,
+  CopyField,
+  DnsStatusBadge,
+  LogViewer,
+  UsageMeter,
+  VersionList,
   CodeBlock,
   ColorChip,
   ColorDot,
@@ -101,6 +106,22 @@ function sampleFile(name: string, type: string, size: number): File {
 }
 
 /** Momento fijo de los ejemplos de la línea de tiempo: así se ve igual en el servidor y en el navegador. */
+const SAMPLE_VERSIONS = [
+  { id: "v3", label: "a1b2c3d", digest: "sha256:9f86d081884c7d659a2feaa0c55ad015", at: "2026-11-03T14:00:00Z", state: "actual" as const },
+  { id: "v2", label: "e4f5a6b", digest: "sha256:60303ae22b998861bce3b28f33eec1be", at: "2026-10-28T11:30:00Z", state: "anterior" as const },
+  { id: "v1", label: "0c9d8e7", digest: "sha256:fd61a03af4f77d870fc21e05e7e80678", at: "2026-10-20T09:15:00Z", state: "fallida" as const },
+];
+const SAMPLE_LOG = [
+  "Step 1/6 : FROM node:22-alpine",
+  "Step 2/6 : WORKDIR /app",
+  "Step 3/6 : COPY package*.json ./",
+  "Step 4/6 : RUN npm ci --omit=dev",
+  "added 214 packages in 9s",
+  "Step 5/6 : COPY . .",
+  "Step 6/6 : CMD [\"node\", \"server.js\"]",
+  "Successfully built 9f86d081884c",
+  "<script>alert(1)</script>  ← se ve como texto",
+];
 const TIMELINE_NOW = new Date("2026-11-03T15:00:00Z");
 const TIMELINE_ZONE = "America/Argentina/Buenos_Aires";
 const TIMELINE_TYPES = {
@@ -683,6 +704,46 @@ export function Gallery({ heading = "Componentes", showThemeToggle = true }: { h
             <h3 className="gallery-subtitle">Sin eventos</h3>
             <Timeline events={[]} emptyTitle="Sin accesos de soporte" emptyDescription="Nadie entró a ver esta cuenta." />
           </div>
+        </div>
+      </Section>
+
+      <Section id="servicios" title="Servicios: DNS, volumen, versiones y registro">
+        <div className="gallery-grid">
+          <div className="gallery-stack">
+            <h3 className="gallery-subtitle">Regla para copiar</h3>
+            <CopyField label="Regla esperada" value="A  sitio.ejemplo.com.ar  203.0.113.7  sin proxy" />
+          </div>
+          <div className="gallery-stack">
+            <h3 className="gallery-subtitle">Estado del DNS</h3>
+            <Row>
+              <DnsStatusBadge status="coincide" />
+              <DnsStatusBadge status="falta-cargar" />
+              <DnsStatusBadge status="apunta-a-otro-lado" />
+              <DnsStatusBadge status="proxy-distinto" />
+              <DnsStatusBadge status="sobra" />
+              <DnsStatusBadge status="sin-verificar" />
+            </Row>
+          </div>
+        </div>
+        <div className="gallery-grid">
+          <div className="gallery-stack">
+            <h3 className="gallery-subtitle">Volumen</h3>
+            <UsageMeter label="Normal" used={1.2 * 1024 ** 3} total={5 * 1024 ** 3} />
+            <UsageMeter label="Se está llenando" used={4.2 * 1024 ** 3} total={5 * 1024 ** 3} />
+            <UsageMeter label="Casi lleno" used={4.9 * 1024 ** 3} total={5 * 1024 ** 3} />
+          </div>
+          <div className="gallery-stack">
+            <h3 className="gallery-subtitle">Versiones</h3>
+            <VersionList
+              timeZone="America/Argentina/Buenos_Aires"
+              versions={SAMPLE_VERSIONS}
+              onRollback={(v) => toast(`Volver a ${v.label} (simulado)`, "success")}
+            />
+          </div>
+        </div>
+        <div className="gallery-stack">
+          <h3 className="gallery-subtitle">Registro de construcción</h3>
+          <LogViewer label="Registro de construcción" lines={SAMPLE_LOG} height={160} />
         </div>
       </Section>
 
