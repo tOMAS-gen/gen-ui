@@ -162,6 +162,7 @@ Cada pantalla se puede compartir por URL, por ejemplo:
 | Formularios | `Field`, `Input`, `PasswordInput`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `SearchInput`, `DatePicker`, `OtpInput`, `Combobox`, `ColorPicker`, `ColorField`, `CharLimit`, `MoneyInput`, `FileUpload` |
 | Dos pasos y secretos | `QrCode`, `BackupCodes`, `OneTimeSecret`, `CopyButton` |
 | Código | `InlineCode`, `CodeBlock` |
+| Servicios | `CopyField`, `DnsStatusBadge`, `UsageMeter`, `VersionList`, `LogViewer` |
 | Feedback | `ToastProvider`/`useToast`/`showToast`, `InlineAlert`, `Dialog`, `showConfirm`, `PromptDialog` (`RenameDialog`), `ReasonDialog`, `Skeleton`, `EmptyState`, `ProgressBar`, `ProgressRing` |
 | Navegación | `AppShell`, `SidebarNav`, `NavSection`, `NavItem`, `NavGroup`, `NavSubItem`, `SidebarProfile`, `SidebarLogout`, `Tabs`, `RouteTabs`, `SegmentedControl`, `ViewSwitch`, `Breadcrumbs`, `Pagination`, `Menu` |
 | Página y datos | `PageHeader`, `PageStack`, `SectionPanel`, `SectionLabel`, `RecordList`, `RecordRow`, `DescriptionList`, `StatsBar`, `StatCard`, `Toolbar`, `ToolbarFilterField`, `FilterPill`, `DataTable`, `RowActions`, `Timeline` |
@@ -254,6 +255,38 @@ Cada pantalla se puede compartir por URL, por ejemplo:
   store persistido). Guardalo en un `useState` local, mostralo y descartalo en `onExpire`. Hasta montar en el navegador
   el componente no dibuja el valor, así que no sale en el HTML del servidor.
 - Helpers: `formatRemaining(ms)` y `groupChars(valor, tamaño)`.
+
+### Servicios: DNS, volumen, versiones y registro (0.10.0)
+
+```tsx
+<CopyField label="Regla esperada" value="A  sitio.ejemplo.com.ar  203.0.113.7  sin proxy" />
+
+<DnsStatusBadge status="falta-cargar" />   // coincide | falta-cargar | apunta-a-otro-lado | proxy-distinto | sobra | sin-verificar
+
+<UsageMeter label="Volumen" used={4.2 * 1024 ** 3} total={5 * 1024 ** 3} />   // 80 % advertencia, 95 % peligro
+
+<VersionList
+  versions={[{ id: "v3", label: "a1b2c3d", digest: "sha256:9f86d08…", at: "2026-11-03T14:00:00Z", state: "actual" }]}
+  onRollback={(v) => volverA(v.id)}
+/>
+
+<LogViewer lines={lineas} maxLines={1000} label="Registro de construcción" />
+```
+
+- `CopyField`: valor de sólo lectura en monoespaciado (`<input readOnly>`: Tab lo alcanza, se selecciona entero al
+  enfocar) y `CopyButton` al lado. Textos: `copyLabel`, `copiedLabel`.
+- `DnsStatusBadge`: sobre `StatusPill`; el estado va en texto e ícono, no sólo en color. `coincide` es éxito, las
+  cuatro variantes son advertencia y `sin-verificar` es neutro. Textos por `labels` (`DNS_STATUS_LABELS` trae los de
+  defecto).
+- `UsageMeter`: sobre `ProgressBar`. Muestra «1,2 GB de 5 GB (24 %)» (`formatBytes`, base 1024, coma decimal), pasa a
+  advertencia desde `warningAt` (80) y a peligro desde `dangerAt` (95) con un texto además del color (`warningLabel`,
+  `dangerLabel`). Pasado el tope, la barra queda llena y el porcentaje es el real. Helper: `usageLevel`.
+- `VersionList`: nombre, huella corta (`shortDigest`, entera en `title`), fecha y estado `actual` / `anterior` /
+  `fallida`. La actual lleva `aria-current`. «Volver a esta» (`onRollback`) sólo en las `anterior`; se cambia con
+  `canRollback`, y `busy` deshabilita los botones. Sin `onRollback` no hay botones.
+- `LogViewer`: región `role="log"` con foco. Las líneas se dibujan como texto de React: nunca se interpreta HTML.
+  `maxLines` conserva las últimas y avisa cuántas omitió; se quitan colores ANSI y caracteres de control. «Seguir el
+  final» (`role="switch"`, `defaultFollow`, `onFollowChange`) se apaga solo si se sube con el scroll.
 
 ### Link del menú a otra pestaña (0.7.0)
 
