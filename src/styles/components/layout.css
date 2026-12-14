@@ -277,7 +277,8 @@
 }
 @container (min-width: 880px) {
   .split-layout-grid.has-aside {
-    grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+    /* El panel tiene ancho fijo: lo que sobra es del contenido (una tabla, casi siempre). */
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
   }
   .has-aside > .split-layout-aside {
     position: sticky;

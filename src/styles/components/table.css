@@ -158,7 +158,8 @@
   box-shadow: inset 3px 0 0 var(--accent);
 }
 .data-table tbody tr[aria-selected="true"] .data-table-pinned {
-  background: var(--accent-soft);
+  /* Opaco: la celda fija tapa lo que scrollea por debajo. */
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface);
 }
 
 /* Encabezado de un grupo de filas (`groups`). */
@@ -172,10 +173,12 @@
   text-align: left;
   font-weight: 700;
 }
+/* El encabezado queda a la vista aunque la tabla scrollee de costado: nombre y resumen juntos, fijos a la izquierda. */
 .data-table-group-head {
-  display: flex;
+  position: sticky;
+  left: var(--space-3);
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-3);
   min-height: 44px;
 }
