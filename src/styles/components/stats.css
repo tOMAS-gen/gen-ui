@@ -45,6 +45,10 @@
 
 /* Un valor largo (una dirección, una fecha) corta de renglón en vez de ensanchar la página. */
 .stat-card {
-  min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+@media (max-width: 600px) {
+  .stat-card .stat-number {
+    font-size: var(--text-lg);
+  }
 }

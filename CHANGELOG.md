@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.12.1 — 2026-12-14
+
+- `StatCard` en el teléfono: el número va más chico, para que una palabra no se parta («Entregado»).
+
 ## 0.12.0 — 2026-12-14
 
 - Nuevo `ButtonRow`: fila de botones separados que baja de renglón si no entran.
