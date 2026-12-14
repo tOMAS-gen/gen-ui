@@ -2,6 +2,7 @@
 
 import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { cx } from "../lib/cx";
+import { ChevronDown, ChevronRight } from "./icons";
 
 export type DataColumn<T> = {
   key: string;
@@ -20,14 +21,32 @@ export type DataColumn<T> = {
   pinned?: boolean;
 };
 
+/** Un grupo de filas con su encabezado (por ejemplo, un dominio con sus direcciones). */
+export type DataGroup<T> = {
+  key: string;
+  label: ReactNode;
+  /** Resumen a la derecha del encabezado («4 direcciones · todas bien»). */
+  meta?: ReactNode;
+  rows: T[];
+  /** Solo se pliega si la tabla recibe `onToggleGroup`. */
+  collapsed?: boolean;
+};
+
 /**
  * Tabla de datos con scroll horizontal propio. Si se pasa `onRowClick`, cada
  * fila es navegable con teclado (Enter) y se anuncia como link. Si alguna
  * columna es `interactive`, el link es la primera celda (no toda la fila).
+ *
+ * Con `isRowSelected` se marca la fila elegida (`aria-selected`, y `aria-current` en su link); como un link no admite
+ * `aria-selected`, el link pasa a la primera celda. Con `groups` (en vez de `rows`) las filas van agrupadas bajo un
+ * encabezado, plegable con `onToggleGroup`, todas en la misma tabla y con las mismas columnas.
  */
 export function DataTable<T>({
   columns,
-  rows,
+  rows = [],
+  groups,
+  onToggleGroup,
+  isRowSelected,
   rowKey,
   onRowClick,
   rowLabel,
@@ -36,7 +55,11 @@ export function DataTable<T>({
   className,
 }: {
   columns: DataColumn<T>[];
-  rows: T[];
+  rows?: T[];
+  /** Filas agrupadas. Reemplaza a `rows`. */
+  groups?: DataGroup<T>[];
+  onToggleGroup?: (key: string) => void;
+  isRowSelected?: (row: T) => boolean;
   rowKey: (row: T) => string;
   onRowClick?: (row: T) => void;
   /** Nombre accesible de la fila clickeable. */
@@ -47,7 +70,7 @@ export function DataTable<T>({
   className?: string;
 }) {
   // Con controles en la fila, el link no puede envolverlos: pasa a la primera celda no interactiva.
-  const linkColumn = onRowClick && columns.some((c) => c.interactive) ? columns.find((c) => !c.interactive)?.key : undefined;
+  const linkColumn = onRowClick && (isRowSelected || columns.some((c) => c.interactive)) ? columns.find((c) => !c.interactive)?.key : undefined;
   const rowIsLink = Boolean(onRowClick) && linkColumn === undefined;
   const openOnEnter = (row: T) => (e: KeyboardEvent<HTMLElement>) => {
     if (e.key === "Enter") onRowClick?.(row);
@@ -60,6 +83,44 @@ export function DataTable<T>({
     },
   };
   const cellClass = (c: DataColumn<T>) => cx(c.pinned && "data-table-pinned") || undefined;
+
+  const renderRow = (row: T) => {
+    const selected = isRowSelected?.(row);
+    return (
+      <tr
+        key={rowKey(row)}
+        role={rowIsLink ? "link" : undefined}
+        tabIndex={rowIsLink ? 0 : undefined}
+        aria-label={rowIsLink && rowLabel ? rowLabel(row) : undefined}
+        aria-selected={selected}
+        onClick={onRowClick ? () => onRowClick(row) : undefined}
+        onKeyDown={rowIsLink ? openOnEnter(row) : undefined}
+      >
+        {columns.map((c) => {
+          const content = c.className ? <div className={c.className}>{c.render(row)}</div> : c.render(row);
+          return (
+            <td key={c.key} className={cellClass(c)} style={c.align ? { textAlign: c.align } : undefined} {...(c.interactive && onRowClick ? stopRow : {})}>
+              {c.key === linkColumn ? (
+                <div
+                  className="data-table-row-link"
+                  role="link"
+                  tabIndex={0}
+                  aria-label={rowLabel ? rowLabel(row) : undefined}
+                  aria-current={selected ? "true" : undefined}
+                  onKeyDown={openOnEnter(row)}
+                >
+                  {content}
+                </div>
+              ) : (
+                content
+              )}
+            </td>
+          );
+        })}
+      </tr>
+    );
+  };
+  const isEmpty = groups ? groups.length === 0 : rows.length === 0;
 
   return (
     <div className="table-scroll-wrapper">
@@ -74,45 +135,41 @@ export function DataTable<T>({
             ))}
           </tr>
         </thead>
-        <tbody>
-          {rows.length === 0 && empty ? (
+        {isEmpty && empty ? (
+          <tbody>
             <tr className="data-table-empty">
               <td colSpan={columns.length}>{empty}</td>
             </tr>
-          ) : (
-            rows.map((row) => (
-              <tr
-                key={rowKey(row)}
-                role={rowIsLink ? "link" : undefined}
-                tabIndex={rowIsLink ? 0 : undefined}
-                aria-label={rowIsLink && rowLabel ? rowLabel(row) : undefined}
-                onClick={onRowClick ? () => onRowClick(row) : undefined}
-                onKeyDown={rowIsLink ? openOnEnter(row) : undefined}
-              >
-                {columns.map((c) => {
-                  const content = c.className ? <div className={c.className}>{c.render(row)}</div> : c.render(row);
-                  return (
-                    <td key={c.key} className={cellClass(c)} style={c.align ? { textAlign: c.align } : undefined} {...(c.interactive && onRowClick ? stopRow : {})}>
-                      {c.key === linkColumn ? (
-                        <div
-                          className="data-table-row-link"
-                          role="link"
-                          tabIndex={0}
-                          aria-label={rowLabel ? rowLabel(row) : undefined}
-                          onKeyDown={openOnEnter(row)}
-                        >
-                          {content}
-                        </div>
+          </tbody>
+        ) : groups ? (
+          groups.map((group) => {
+            const collapsible = Boolean(onToggleGroup);
+            const open = !(collapsible && group.collapsed);
+            const Chevron = open ? ChevronDown : ChevronRight;
+            return (
+              <tbody key={group.key}>
+                <tr className="data-table-group">
+                  <th scope="rowgroup" colSpan={columns.length}>
+                    <div className="data-table-group-head">
+                      {collapsible ? (
+                        <button type="button" className="data-table-group-toggle" aria-expanded={open} onClick={() => onToggleGroup?.(group.key)}>
+                          <Chevron size={18} aria-hidden="true" />
+                          {group.label}
+                        </button>
                       ) : (
-                        content
+                        <span className="data-table-group-label">{group.label}</span>
                       )}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))
-          )}
-        </tbody>
+                      {group.meta != null && <span className="data-table-group-meta">{group.meta}</span>}
+                    </div>
+                  </th>
+                </tr>
+                {open && group.rows.map(renderRow)}
+              </tbody>
+            );
+          })
+        ) : (
+          <tbody>{rows.map(renderRow)}</tbody>
+        )}
       </table>
     </div>
   );

@@ -1,4 +1,4 @@
-import type { ComponentType, HTMLAttributes, ReactNode } from "react";
+import { useEffect, useRef, type ComponentType, type HTMLAttributes, type ReactNode } from "react";
 import { cx } from "../lib/cx";
 import type { IconProps } from "./icons";
 
@@ -118,5 +118,55 @@ export function DescriptionList({ items }: { items: { term: ReactNode; detail: R
         </div>
       ))}
     </dl>
+  );
+}
+
+/**
+ * Contenido principal con un panel lateral fijo a la derecha (lista + detalle). El panel queda pegado mientras la lista
+ * scrollea y, cuando el contenedor es angosto, se apila debajo del contenido. Sin `aside`, el contenido ocupa todo.
+ *
+ * `asideKey` identifica lo que muestra el panel (el id de lo seleccionado): cuando cambia y el panel está apilado, se
+ * lleva a la vista y recibe el foco, para que no quede fuera de pantalla. Al montar no hace nada.
+ */
+export function SplitLayout({
+  children,
+  aside,
+  asideLabel,
+  asideKey,
+  className,
+}: {
+  children: ReactNode;
+  aside?: ReactNode;
+  /** Nombre accesible del panel lateral («Detalle de la dirección»). */
+  asideLabel: string;
+  asideKey?: string | null;
+  className?: string;
+}) {
+  const main = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  const last = useRef(asideKey);
+
+  useEffect(() => {
+    if (last.current === asideKey) return;
+    last.current = asideKey;
+    const el = panel.current;
+    if (!asideKey || !el || !main.current || el.offsetTop <= main.current.offsetTop) return;
+    el.focus({ preventScroll: true });
+    el.scrollIntoView?.({ block: "start" });
+  }, [asideKey]);
+
+  return (
+    <div className={cx("split-layout", className)}>
+      <div className={cx("split-layout-grid", Boolean(aside) && "has-aside")}>
+        <div ref={main} className="split-layout-main">
+          {children}
+        </div>
+        {aside ? (
+          <aside ref={panel} className="split-layout-aside" aria-label={asideLabel} tabIndex={-1}>
+            {aside}
+          </aside>
+        ) : null}
+      </div>
+    </div>
   );
 }

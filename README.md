@@ -165,7 +165,7 @@ Cada pantalla se puede compartir por URL, por ejemplo:
 | Servicios | `CopyField`, `DnsStatusBadge`, `UsageMeter`, `VersionList`, `LogViewer` |
 | Feedback | `ToastProvider`/`useToast`/`showToast`, `InlineAlert`, `Dialog`, `showConfirm`, `PromptDialog` (`RenameDialog`), `ReasonDialog`, `Skeleton`, `EmptyState`, `ProgressBar`, `ProgressRing` |
 | Navegación | `AppShell`, `SidebarNav`, `NavSection`, `NavItem`, `NavGroup`, `NavSubItem`, `SidebarProfile`, `SidebarLogout`, `Tabs`, `RouteTabs`, `SegmentedControl`, `ViewSwitch`, `Breadcrumbs`, `Pagination`, `Menu` |
-| Página y datos | `PageHeader`, `PageStack`, `SectionPanel`, `SectionLabel`, `RecordList`, `RecordRow`, `DescriptionList`, `StatsBar`, `StatCard`, `Toolbar`, `ToolbarFilterField`, `FilterPill`, `DataTable`, `RowActions`, `Timeline` |
+| Página y datos | `PageHeader`, `PageStack`, `SplitLayout`, `SectionPanel`, `SectionLabel`, `RecordList`, `RecordRow`, `DescriptionList`, `StatsBar`, `StatCard`, `Toolbar`, `ToolbarFilterField`, `FilterPill`, `DataTable`, `RowActions`, `Timeline` |
 | Tema y acceso | `GenUIProvider`, `ThemeScript`, `useTheme`, `ThemeToggle`, `AuthLayout`, `AuthSplit`, `GoogleButton` |
 
 ### Importes, archivos y línea de tiempo (0.5.0)
@@ -287,6 +287,31 @@ Cada pantalla se puede compartir por URL, por ejemplo:
 - `LogViewer`: región `role="log"` con foco. Las líneas se dibujan como texto de React: nunca se interpreta HTML.
   `maxLines` conserva las últimas y avisa cuántas omitió; se quitan colores ANSI y caracteres de control. «Seguir el
   final» (`role="switch"`, `defaultFollow`, `onFollowChange`) se apaga solo si se sube con el scroll.
+
+### Lista agrupada con detalle (0.11.0)
+
+```tsx
+<SplitLayout
+  asideLabel="Detalle de la dirección"  // nombre accesible del panel
+  asideKey={elegida?.id}                // al cambiar, si el panel quedó apilado, se lo lleva a la vista
+  aside={elegida ? <SectionPanel title={elegida.nombre}>…</SectionPanel> : undefined}
+>
+  <DataTable
+    columns={columnas}
+    groups={dominios.map((d) => ({ key: d.nombre, label: d.nombre, meta: "4 · todas bien", rows: d.direcciones, collapsed: cerrados.has(d.nombre) }))}
+    onToggleGroup={alternar}
+    rowKey={(f) => f.id}
+    isRowSelected={(f) => f.id === elegida?.id}
+    onRowClick={(f) => elegir(f.id)}
+    rowLabel={(f) => `Ver ${f.nombre}`}
+  />
+</SplitLayout>
+```
+
+- `SplitLayout` se apila por el ancho del contenedor (no de la ventana). Sin `aside`, el contenido usa todo el ancho.
+  La altura de la barra superior fija se cambia con `--split-sticky-top` (56px).
+- `DataTable`: con `isRowSelected` el link pasa a la primera celda (un link no admite `aria-selected`). Con `groups`
+  todas las filas comparten columnas y encabezado; sin `onToggleGroup` los grupos no se pliegan.
 
 ### Link del menú a otra pestaña (0.7.0)
 

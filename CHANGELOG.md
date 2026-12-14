@@ -1,5 +1,14 @@
 # Cambios
 
+## 0.11.0 — 2026-12-14
+
+- Nuevo `SplitLayout`: contenido con un panel de detalle fijo a la derecha; si el contenedor es angosto (menos de
+  880 px) se apila y, al cambiar `asideKey`, lleva el panel a la vista y le da el foco.
+- `DataTable`: `isRowSelected` marca la fila elegida (`aria-selected`, y `aria-current` en su link).
+- `DataTable`: `groups` agrupa las filas bajo encabezados plegables (`onToggleGroup`), en una sola tabla. `rows` pasa a
+  ser opcional. Compatible con lo anterior.
+- Galería, README y NOMENCLATURA actualizados.
+
 ## 0.10.0 — 2026-12-08
 
 - Nuevo `CopyField`: valor de sólo lectura en monoespaciado con botón «Copiar» y confirmación (para las reglas DNS que
