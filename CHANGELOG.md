@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.12.0 — 2026-12-14
+
+- Nuevo `ButtonRow`: fila de botones separados que baja de renglón si no entran.
+- `NavItem`: una etiqueta larga ocupa hasta dos renglones en vez de cortarse con puntos suspensivos.
+- `StatCard`: un valor largo corta de renglón en vez de ensanchar la página en el teléfono.
+
 ## 0.11.0 — 2026-12-14
 
 - Nuevo `SplitLayout`: contenido con un panel de detalle fijo a la derecha; si el contenedor es angosto (menos de
