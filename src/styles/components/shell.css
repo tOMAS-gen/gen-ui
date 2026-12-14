@@ -526,9 +526,11 @@
 .nav-label {
   flex: 1;
   min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 /* NavItem con `newTab`: ícono chico de enlace externo al final de la fila. */
 .sidebar a.nav > svg.nav-external {

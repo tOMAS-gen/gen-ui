@@ -111,3 +111,8 @@ export const LinkButton = forwardRef<
 >(function LinkButton({ muted, className, type = "button", ...props }, ref) {
   return <button ref={ref} type={type} className={cx("link-btn", muted && "link-btn-muted", className)} {...props} />;
 });
+
+/** Fila de acciones: botones separados, que bajan de renglón si no entran. */
+export function ButtonRow({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cx("button-row", className)}>{children}</div>;
+}

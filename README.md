@@ -158,7 +158,7 @@ Cada pantalla se puede compartir por URL, por ejemplo:
 
 | Grupo | Componentes |
 | --- | --- |
-| Base | `Button`, `ButtonLink`, `IconButton`, `LinkButton`, `Spinner`, `Card`, `CardGrid`, `InteractiveCard`, `Badge`, `StatusPill`, `Tag`, `ColorChip`, `ColorDot`, `Avatar`, `Kbd`, `Divider`, `BrandLogo` |
+| Base | `Button`, `ButtonLink`, `IconButton`, `LinkButton`, `ButtonRow`, `Spinner`, `Card`, `CardGrid`, `InteractiveCard`, `Badge`, `StatusPill`, `Tag`, `ColorChip`, `ColorDot`, `Avatar`, `Kbd`, `Divider`, `BrandLogo` |
 | Formularios | `Field`, `Input`, `PasswordInput`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `SearchInput`, `DatePicker`, `OtpInput`, `Combobox`, `ColorPicker`, `ColorField`, `CharLimit`, `MoneyInput`, `FileUpload` |
 | Dos pasos y secretos | `QrCode`, `BackupCodes`, `OneTimeSecret`, `CopyButton` |
 | Código | `InlineCode`, `CodeBlock` |

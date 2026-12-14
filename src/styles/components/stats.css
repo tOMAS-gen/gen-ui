@@ -42,3 +42,9 @@
   }
 }
 
+
+/* Un valor largo (una dirección, una fecha) corta de renglón en vez de ensanchar la página. */
+.stat-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
