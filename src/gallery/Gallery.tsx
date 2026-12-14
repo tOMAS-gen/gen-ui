@@ -56,6 +56,7 @@ import {
   RowActions,
   rowActionsColumn,
   SectionPanel,
+  SplitLayout,
   SegmentedControl,
   Select,
   Skeleton,
@@ -163,6 +164,40 @@ const SAMPLE_PAYLOAD = JSON.stringify(
 );
 
 /** Bloque titulado de la galería. */
+/** Lista agrupada con su detalle al lado (`SplitLayout` + `DataTable` con `groups` e `isRowSelected`). */
+function SplitDemo() {
+  const [selected, setSelected] = useState("saas.ejemplo.com.ar");
+  const [closed, setClosed] = useState<string[]>([]);
+  const groups = [
+    { key: "ejemplo.com.ar", label: "ejemplo.com.ar", meta: "2 direcciones · todas bien", rows: ["saas.ejemplo.com.ar", "nube.ejemplo.com.ar"] },
+    { key: "otro.com.ar", label: "otro.com.ar", meta: "1 dirección", rows: ["www.otro.com.ar"] },
+  ].map((g) => ({ ...g, collapsed: closed.includes(g.key) }));
+  return (
+    <SplitLayout
+      asideLabel="Detalle de la dirección"
+      asideKey={selected}
+      aside={
+        <SectionPanel title={selected}>
+          <DescriptionList items={[{ term: "Servicio", detail: "Panel" }, { term: "Dónde corre", detail: "Central" }]} />
+        </SectionPanel>
+      }
+    >
+      <SectionPanel>
+        <DataTable
+          caption="Direcciones"
+          columns={[{ key: "name", header: "Dirección", render: (name: string) => name }]}
+          groups={groups}
+          onToggleGroup={(key) => setClosed((c) => (c.includes(key) ? c.filter((k) => k !== key) : [...c, key]))}
+          rowKey={(name) => name}
+          isRowSelected={(name) => name === selected}
+          onRowClick={setSelected}
+          rowLabel={(name) => `Ver ${name}`}
+        />
+      </SectionPanel>
+    </SplitLayout>
+  );
+}
+
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <SectionPanel className="gallery-section">
@@ -705,6 +740,10 @@ export function Gallery({ heading = "Componentes", showThemeToggle = true }: { h
             <Timeline events={[]} emptyTitle="Sin accesos de soporte" emptyDescription="Nadie entró a ver esta cuenta." />
           </div>
         </div>
+      </Section>
+
+      <Section id="lista-detalle" title="Lista agrupada con detalle">
+        <SplitDemo />
       </Section>
 
       <Section id="servicios" title="Servicios: DNS, volumen, versiones y registro">

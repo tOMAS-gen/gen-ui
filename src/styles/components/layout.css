@@ -247,3 +247,44 @@
   color: var(--muted);
   font-size: 13px;
 }
+
+/* Lista + panel de detalle (`SplitLayout`). Se decide por el ancho del contenedor, no de la ventana: el menú lateral
+ * cambia de ancho. */
+.split-layout {
+  container-type: inline-size;
+  min-width: 0;
+}
+.split-layout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.split-layout-main,
+.split-layout-aside {
+  min-width: 0;
+}
+.split-layout-aside {
+  scroll-margin-top: var(--split-sticky-top, 56px);
+}
+.split-layout-aside:focus {
+  outline: none;
+}
+.split-layout-aside:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+@container (min-width: 880px) {
+  .split-layout-grid.has-aside {
+    /* El panel tiene ancho fijo: lo que sobra es del contenido (una tabla, casi siempre). */
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+  }
+  .has-aside > .split-layout-aside {
+    position: sticky;
+    top: var(--split-sticky-top, 56px);
+    max-height: calc(100vh - var(--split-sticky-top, 56px) - 16px);
+    max-height: calc(100dvh - var(--split-sticky-top, 56px) - 16px);
+    overflow-y: auto;
+  }
+}

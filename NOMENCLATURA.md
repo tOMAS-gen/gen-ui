@@ -11,6 +11,7 @@ necesita algo que no está acá, primero se agrega a gen-ui y después se usa.
 | Menú lateral | `SidebarNav` + `NavItem` / `NavGroup` | `.sidebar`, `a.nav`, `.nav-group` | `DrawerNav` (interno) |
 | Encabezado de página | `PageHeader` | `.page-header` | igual (ícono por nombre → componente) |
 | Panel de sección | `SectionPanel` | `.section-panel` | sólo clase |
+| Lista con panel de detalle | `SplitLayout` | `.split-layout` | — (nuevo) |
 | Botón | `Button` (`variant`) | `.btn`, `.btn-primary`… | sólo clase |
 | Botón de ícono | `IconButton` | `.icon-btn` | sólo clase |
 | Campo de formulario | `Field` + `Input`/`Select`/… | `.field` | `.dialog-field` |
