@@ -47,7 +47,7 @@ de botones, campos o navegación. Sus estilos locales sólo distribuyen contenid
 Una capacidad ausente se implementa como parte reutilizable de la biblioteca antes de usarla.
 No se incorporan controles de otra biblioteca para resolver necesidades exclusivas del catálogo.
 
-El drawer usa `AppShell`, `SidebarNav`, `NavSection` y `NavItem`, tanto en el catálogo como en las apps.
+El drawer usa `AppShell`, `SidebarNav`, `NavSection` y `NavItem`, tanto en el catálogo como en las apps. Un producto ›gen se escribe como logotipo con `NavItem brand`.
 En escritorio mide 240–400 px y colapsa a un rail de 57 px; conserva ancho y colapso.
 En móvil abre sobre el contenido, con overlay, cierre por Escape o navegación, control del foco y retorno
 al disparador. Cualquier corrección de este comportamiento pertenece al componente compartido.

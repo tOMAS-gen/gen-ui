@@ -156,6 +156,7 @@ export function AdminPanelExample() {
                   label="Repositorio de gen UI"
                   newTab
                 />
+                <NavItem href="https://example.com/genstore" icon={Globe} label="›genstore" brand="store" newTab />
               </NavSection>
             </SidebarNav>
           }

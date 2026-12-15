@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.14.0 — 2026-12-15
+
+- `NavItem`: nueva prop `brand` para escribir un producto ›gen como logotipo en el menú (›gen con el color de marca +
+  producto). `label` sigue siendo el nombre accesible y el tooltip del rail.
+
 ## 0.13.0 — 2026-12-15
 
 - Nuevo `Steps`: indicador de pasos de un asistente; con `onSelect` se puede volver a un paso ya hecho.

@@ -85,4 +85,25 @@ describe("NavItem", () => {
     expect(interno.classList.contains("rail-link")).toBe(true);
     expect(interno.getAttribute("target")).toBeNull();
   });
+
+  it("con brand escribe el logotipo ›gen + producto y conserva el nombre accesible", () => {
+    render(<NavItem href="/genstore" icon={Boxes} label="›genstore" brand="store" />);
+    const link = screen.getByRole("link", { name: "›genstore" });
+    expect(link.querySelector(".nav-label .brand-gen")?.textContent).toBe("›gen");
+    expect(link.querySelector(".nav-label .brand-product")?.textContent).toBe("store");
+    expect(link.querySelector(".brand-logo")?.getAttribute("aria-hidden")).toBe("true");
+    expect(link.querySelector(".nav-label .visually-hidden")?.textContent).toBe("›genstore");
+  });
+
+  it("con brand contraído (rail) usa el label plano en aria-label y tooltip", () => {
+    storage.set("gen:drawer-collapsed", "1");
+    render(
+      <AppShell sidebar={<SidebarNav><NavItem href="/genstore" icon={Boxes} label="›genstore" brand="store" /></SidebarNav>}>
+        <p>contenido</p>
+      </AppShell>,
+    );
+    const link = screen.getByRole("link", { name: "›genstore" });
+    expect(link.getAttribute("data-tooltip")).toBe("›genstore");
+    expect(link.querySelector(".brand-logo")).toBeNull();
+  });
 });
