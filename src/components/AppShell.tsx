@@ -370,14 +370,18 @@ export function NavItem({
   active,
   badge,
   newTab,
+  brand,
 }: {
   href: string;
   icon: ComponentType<IconProps>;
+  /** Texto plano: nombre accesible, tooltip del rail y lectores de pantalla (ej. «›genstore»). */
   label: string;
   active?: boolean;
   badge?: ReactNode;
   /** Abre el destino en otra pestaña (por ejemplo, otro apartado con su propia estructura). */
   newTab?: boolean;
+  /** Producto ›gen escrito como logotipo («store» → ›genstore): «›gen» con el color de marca y el producto a continuación. */
+  brand?: string;
 }) {
   const { Link } = useGenUI();
   const labels = useLabels();
@@ -404,7 +408,16 @@ export function NavItem({
   return (
     <Link href={href} {...tab} onClick={close} className={cx("nav", active && "nav-active")} aria-current={active ? "page" : undefined}>
       <Icon size={20} />
-      <span className="nav-label">{label}</span>
+      <span className="nav-label">
+        {brand ? (
+          <>
+            <BrandLogo product={brand} className="nav-brand" aria-hidden />
+            <span className="visually-hidden">{label}</span>
+          </>
+        ) : (
+          label
+        )}
+      </span>
       {badge}
       {newTab && (
         <>

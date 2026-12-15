@@ -313,6 +313,17 @@ Cada pantalla se puede compartir por URL, por ejemplo:
 - `DataTable`: con `isRowSelected` el link pasa a la primera celda (un link no admite `aria-selected`). Con `groups`
   todas las filas comparten columnas y encabezado; sin `onToggleGroup` los grupos no se pliegan.
 
+### Producto ›gen como logotipo en el menú (0.14.0)
+
+```tsx
+// «›gen» con el color de marca y el producto a continuación, como `BrandLogo`.
+<NavItem href="/genstore" icon={Boxes} label="›genstore" brand="store" />
+```
+
+- `brand` es el sufijo del producto («store», «stock»). Expandido, la fila dibuja `BrandLogo` al tamaño del texto del
+  menú; el producto toma el color de la fila (activa o no). `label` sigue siendo obligatorio: es el texto plano del
+  nombre accesible, del `data-tooltip` y del `aria-label` del rail, así que la accesibilidad no cambia.
+
 ### Link del menú a otra pestaña (0.7.0)
 
 ```tsx

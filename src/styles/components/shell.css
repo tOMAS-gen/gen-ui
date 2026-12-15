@@ -532,6 +532,14 @@
   overflow: hidden;
   overflow-wrap: anywhere;
 }
+/* NavItem con `brand`: logotipo al tamaño del texto de la fila; el producto toma el color de la fila. */
+.sidebar .nav-label .brand-logo {
+  font-size: inherit;
+  margin-bottom: 0;
+}
+.sidebar .nav-label .brand-product {
+  color: inherit;
+}
 /* NavItem con `newTab`: ícono chico de enlace externo al final de la fila. */
 .sidebar a.nav > svg.nav-external {
   width: 16px;
