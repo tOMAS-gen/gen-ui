@@ -165,7 +165,7 @@ Cada pantalla se puede compartir por URL, por ejemplo:
 | Servicios | `CopyField`, `DnsStatusBadge`, `UsageMeter`, `VersionList`, `LogViewer` |
 | Feedback | `ToastProvider`/`useToast`/`showToast`, `InlineAlert`, `Dialog`, `showConfirm`, `PromptDialog` (`RenameDialog`), `ReasonDialog`, `Skeleton`, `EmptyState`, `ProgressBar`, `ProgressRing` |
 | Navegación | `AppShell`, `SidebarNav`, `NavSection`, `NavItem`, `NavGroup`, `NavSubItem`, `SidebarProfile`, `SidebarLogout`, `Tabs`, `RouteTabs`, `SegmentedControl`, `ViewSwitch`, `Breadcrumbs`, `Pagination`, `Menu` |
-| Página y datos | `PageHeader`, `PageStack`, `SplitLayout`, `SectionPanel`, `SectionLabel`, `RecordList`, `RecordRow`, `DescriptionList`, `StatsBar`, `StatCard`, `Toolbar`, `ToolbarFilterField`, `FilterPill`, `DataTable`, `RowActions`, `Timeline` |
+| Página y datos | `PageHeader`, `PageStack`, `SplitLayout`, `Steps`, `SectionPanel`, `SectionLabel`, `RecordList`, `RecordRow`, `DescriptionList`, `StatsBar`, `StatCard`, `Toolbar`, `ToolbarFilterField`, `FilterPill`, `DataTable`, `RowActions`, `Timeline` |
 | Tema y acceso | `GenUIProvider`, `ThemeScript`, `useTheme`, `ThemeToggle`, `AuthLayout`, `AuthSplit`, `GoogleButton` |
 
 ### Importes, archivos y línea de tiempo (0.5.0)

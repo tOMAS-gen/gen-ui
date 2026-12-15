@@ -47,6 +47,7 @@ export * from "./components/UsageMeter";
 // Navegación y layout
 export * from "./components/AppShell";
 export * from "./components/Tabs";
+export * from "./components/Steps";
 export * from "./components/Breadcrumbs";
 export * from "./components/Pagination";
 export * from "./components/Menu";
