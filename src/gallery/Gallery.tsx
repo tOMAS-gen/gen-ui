@@ -57,6 +57,7 @@ import {
   rowActionsColumn,
   SectionPanel,
   SplitLayout,
+  Steps,
   SegmentedControl,
   Select,
   Skeleton,
@@ -779,6 +780,10 @@ export function Gallery({ heading = "Componentes", showThemeToggle = true }: { h
               onRollback={(v) => toast(`Volver a ${v.label} (simulado)`, "success")}
             />
           </div>
+        </div>
+        <div className="gallery-stack">
+          <h3 className="gallery-subtitle">Pasos de un asistente</h3>
+          <Steps items={[{ key: "a", label: "Repositorio" }, { key: "b", label: "Dirección" }, { key: "c", label: "Revisar y montar" }]} current="b" />
         </div>
         <div className="gallery-stack">
           <h3 className="gallery-subtitle">Registro de construcción</h3>

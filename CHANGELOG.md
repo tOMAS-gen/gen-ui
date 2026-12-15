@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.13.0 — 2026-12-15
+
+- Nuevo `Steps`: indicador de pasos de un asistente; con `onSelect` se puede volver a un paso ya hecho.
+
 ## 0.12.1 — 2026-12-14
 
 - `StatCard` en el teléfono: el número va más chico, para que una palabra no se parta («Entregado»).

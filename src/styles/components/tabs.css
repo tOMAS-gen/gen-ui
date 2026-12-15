@@ -62,3 +62,60 @@
   background: var(--accent-soft);
   color: var(--accent-text);
 }
+
+/* Pasos de un asistente (Steps): bajan de renglón si no entran. */
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.steps .step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px 14px 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.steps button.step {
+  cursor: pointer;
+  min-height: 36px;
+  color: var(--text);
+}
+
+.steps button.step:hover {
+  background: var(--hover-soft);
+}
+
+.steps .step-number {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.steps li[data-state="current"] .step {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+
+.steps li[data-state="current"] .step-number,
+.steps li[data-state="done"] .step-number {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
