@@ -60,6 +60,7 @@ export * from "./components/Timeline";
 export * from "./components/DnsStatusBadge";
 export * from "./components/VersionList";
 export * from "./components/LogViewer";
+export * from "./components/StageProgress";
 export * from "./components/Theme";
 export * from "./components/Auth";
 

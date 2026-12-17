@@ -41,6 +41,7 @@ necesita algo que no está acá, primero se agrega a gen-ui y después se usa.
 | Estado de una regla DNS | `DnsStatusBadge` | `.dns-status` (sobre `.status-pill`) | — (nuevo) |
 | Medidor de uso (bytes, 80 % / 95 %) | `UsageMeter` | `.usage-meter` | — (nuevo) |
 | Versiones con «Volver a esta» | `VersionList` | `.version-list` | — (nuevo) |
+| Avance por etapas con su registro | `StageProgress` | `.stage-list` | — (nuevo) |
 | Registro con scroll y seguir el final | `LogViewer` | `.log-viewer` | — (nuevo) |
 | Importe con moneda | `MoneyInput` | `.money-input` | — (nuevo) |
 | Subir archivos | `FileUpload` | `.file-upload` | — (nuevo) |

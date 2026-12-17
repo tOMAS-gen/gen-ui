@@ -13,6 +13,7 @@ import {
   CopyField,
   DnsStatusBadge,
   LogViewer,
+  StageProgress,
   UsageMeter,
   VersionList,
   CodeBlock,
@@ -788,6 +789,19 @@ export function Gallery({ heading = "Componentes", showThemeToggle = true }: { h
         <div className="gallery-stack">
           <h3 className="gallery-subtitle">Registro de construcción</h3>
           <LogViewer label="Registro de construcción" lines={SAMPLE_LOG} height={160} />
+        </div>
+        <div className="gallery-stack">
+          <h3 className="gallery-subtitle">Avance por etapas</h3>
+          <StageProgress
+            ariaLabel="Avance de la construcción"
+            logHeight={140}
+            stages={[
+              { key: "bajar", label: "Bajar el código", state: "success", startedAt: "2026-12-17T10:00:00Z", finishedAt: "2026-12-17T10:00:08Z", log: ["Código bajado."] },
+              { key: "construir", label: "Construir la imagen", state: "failure", startedAt: "2026-12-17T10:00:08Z", finishedAt: "2026-12-17T10:02:13Z", detail: "El Dockerfile no se pudo construir.", log: SAMPLE_LOG },
+              { key: "revisar", label: "Revisar la imagen", state: "skipped" },
+              { key: "montar", label: "Montar", state: "pending" },
+            ]}
+          />
         </div>
       </Section>
 

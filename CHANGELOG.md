@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.15.0 — 2026-12-17
+
+- Nuevo `StageProgress`: avance por etapas al estilo de una ejecución de trabajos (girando, ✓ o ✗, tiempo de cada
+  una y su registro, que se abre al tocarla y sigue el final). Con `formatStageDuration` y `STAGE_STATE_LABELS`.
+
 ## 0.14.0 — 2026-12-15
 
 - `NavItem`: nueva prop `brand` para escribir un producto ›gen como logotipo en el menú (›gen con el color de marca +
