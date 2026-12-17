@@ -58,7 +58,9 @@ function StateIcon({ state }: { state: StageState }) {
 /**
  * Avance por etapas, al estilo de una ejecución de trabajos: cada una con su estado (girando, ✓ o ✗), cuánto tardó y su
  * registro, que se abre al tocarla y sigue el final. La que está en curso y la que falló arrancan abiertas; al terminar
- * bien se cierran solas, salvo que la persona las haya tocado. Todo el texto se dibuja como texto, nunca como HTML.
+ * bien se cierran solas, salvo que la persona las haya tocado o esté usando su registro (foco, clic o rueda adentro).
+ * Lo elegido a mano se recuerda por `key`: para empezar de cero con otra ejecución, cambiá la `key` del componente.
+ * El tiempo sale solo si hay `startedAt` y, al terminar, `finishedAt`. Todo el texto se dibuja como texto, nunca como HTML.
  */
 export function StageProgress({
   stages,
@@ -90,7 +92,10 @@ export function StageProgress({
     if (!running) return;
     setNow(Date.now());
     const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      setNow(null);
+    };
   }, [running]);
 
   const current = stages.find((s) => s.state === "failure") ?? stages.find((s) => s.state === "running") ?? (stages.length > 0 && stages.every((s) => s.state === "success" || s.state === "skipped") ? stages[stages.length - 1] : undefined);
@@ -98,17 +103,22 @@ export function StageProgress({
   return (
     <div className={cx("stage-progress", className)}>
       {/* Se anuncia solo el cambio de etapa, no el reloj ni cada línea. */}
-      <p className="stage-sr-only" role="status">
+      <p className="visually-hidden" role="status">
         {current ? `${current.label}: ${labels[current.state]}` : ""}
       </p>
       <ol className="stage-list" aria-label={ariaLabel}>
-        {stages.map((stage) => {
-          const expandable = stage.log !== undefined || stage.children !== undefined;
+        {stages.map((stage, index) => {
+          const hasChildren = stage.children != null && stage.children !== false;
+          const hasDetail = stage.detail != null && stage.detail !== false && stage.detail !== "";
+          const expandable = stage.log !== undefined || hasChildren;
           const open = expandable && (manual[stage.key] ?? (autoOpen && (stage.state === "running" || stage.state === "failure")));
           const start = toTime(stage.startedAt);
           const end = toTime(stage.finishedAt) ?? (stage.state === "running" ? now : null);
           const duration = start !== null && end !== null ? formatStageDuration(end - start) : "";
-          const id = `${base}-${stage.key}`;
+          const id = `${base}-${index}`;
+          const idle = stage.state === "pending" || stage.state === "skipped";
+          // Quien está usando el registro no lo pierde cuando la etapa termina y se cerraría sola.
+          const pin = () => setManual((m) => (m[stage.key] === undefined ? { ...m, [stage.key]: true } : m));
           const head = (
             <>
               <span className="stage-chevron" aria-hidden="true">
@@ -118,9 +128,10 @@ export function StageProgress({
                 <StateIcon state={stage.state} />
               </span>
               <span className="stage-label">{stage.label}</span>
-              <span className="stage-sr-only">, {labels[stage.state]}</span>
-              <span className="stage-time" suppressHydrationWarning>
-                {duration}
+              <span className="visually-hidden">, {labels[stage.state]}</span>
+              {/* El reloj que corre queda fuera del nombre del botón: si no, se vuelve a leer cada segundo. */}
+              <span className="stage-time" aria-hidden={idle || stage.state === "running" ? true : undefined} suppressHydrationWarning>
+                {idle ? labels[stage.state] : duration}
               </span>
             </>
           );
@@ -132,6 +143,7 @@ export function StageProgress({
                   className="stage-head"
                   aria-expanded={open}
                   aria-controls={open ? id : undefined}
+                  aria-describedby={hasDetail ? `${id}-detail` : undefined}
                   onClick={() => {
                     setManual((m) => ({ ...m, [stage.key]: !open }));
                     onToggle?.(stage.key, !open);
@@ -142,14 +154,18 @@ export function StageProgress({
               ) : (
                 <div className="stage-head">{head}</div>
               )}
-              {stage.detail && <div className="stage-detail">{stage.detail}</div>}
+              {hasDetail && (
+                <div className="stage-detail" id={`${id}-detail`}>
+                  {stage.detail}
+                </div>
+              )}
               {open && (
-                <div className="stage-body" id={id}>
+                <div className="stage-body" id={id} onFocus={pin} onPointerDown={pin} onWheel={pin} onTouchStart={pin}>
                   {stage.children}
                   {stage.log !== undefined && (
                     <LogViewer label={`Registro de ${stage.label}`} lines={stage.log} height={logHeight} emptyLabel={emptyLogLabel} defaultFollow />
                   )}
-                  {stage.logNote && <p className="muted">{stage.logNote}</p>}
+                  {stage.logNote != null && stage.logNote !== false && <p className="muted">{stage.logNote}</p>}
                 </div>
               )}
             </li>

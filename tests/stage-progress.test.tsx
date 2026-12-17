@@ -35,6 +35,31 @@ describe("StageProgress", () => {
     expect(boton(/Bajar el código/).getAttribute("aria-expanded")).toBe("true");
   });
 
+  it("cerrar a mano una etapa en curso vale aunque después falle", () => {
+    const { rerender } = render(<StageProgress stages={ETAPAS} />);
+    fireEvent.click(boton(/Construir/));
+    rerender(<StageProgress stages={ETAPAS.map((e) => (e.key === "construir" ? { ...e, state: "failure" as const } : e))} />);
+    expect(boton(/Construir/).getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("no cierra sola la etapa cuyo registro se está usando", () => {
+    const { rerender } = render(<StageProgress stages={ETAPAS} />);
+    fireEvent.focus(screen.getByRole("log"));
+    rerender(<StageProgress stages={ETAPAS.map((e) => (e.key === "construir" ? { ...e, state: "success" as const } : e))} />);
+    expect(boton(/Construir/).getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("el reloj en curso no es parte del nombre y el detalle describe el botón; sin nada en curso no quedan relojes", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<StageProgress stages={ETAPAS} />);
+    expect(screen.getByRole("button", { name: /^Construir ?, En curso$/ })).toBeTruthy();
+    expect(vi.getTimerCount()).toBe(1);
+    rerender(<StageProgress stages={[{ key: "a", label: "A", state: "failure", detail: "Se rompió", log: [] }]} />);
+    expect(vi.getTimerCount()).toBe(0);
+    const b = boton(/^A/);
+    expect(document.getElementById(b.getAttribute("aria-describedby")!)!.textContent).toBe("Se rompió");
+  });
+
   it("la que falló queda abierta y se anuncia", () => {
     render(<StageProgress stages={[{ key: "a", label: "Construir", state: "failure", detail: "El Dockerfile falló", log: ["error"] }]} />);
     expect(boton(/Construir ?, Falló/).getAttribute("aria-expanded")).toBe("true");

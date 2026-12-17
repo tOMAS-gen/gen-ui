@@ -233,7 +233,7 @@ button.stage-head:focus-visible {
   height: 14px;
   border-radius: 50%;
   border: 2px solid currentColor;
-  opacity: 0.4;
+  opacity: 0.65;
 }
 .stage[data-state="skipped"] .stage-dot {
   border-style: dashed;
@@ -263,13 +263,4 @@ button.stage-head:focus-visible {
   .stage-body {
     padding-left: 8px;
   }
-}
-.stage-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }
