@@ -124,7 +124,8 @@ describe("EmailLink", () => {
 
     expect(enlace).toContain(`href="${PAGINA}"`);
     expect(enlace).toContain(`color:${emailThemes[marca].accentText}`);
-    expect(enlace).toMatch(/text-decoration(-line)?:underline/);
+    expect(enlace).toContain("text-decoration:underline");
+    expect(enlace).not.toContain("text-decoration-line:none");
     expect(enlace).toContain(`>${PAGINA}</a>`);
   });
 
@@ -133,6 +134,30 @@ describe("EmailLink", () => {
     const conTexto = toPlainText(await render(correo("gen", "la página de descargas"))).replace(/\s+/g, " ");
     expect(conTexto).toContain("la página de descargas");
     expect(conTexto).toContain(PAGINA);
+  });
+
+  const suelto = (href: string, texto: string) =>
+    render(
+      <EmailLayout marca="gen" preview="Enlace">
+        <EmailLink href={href}>{texto}</EmailLink>
+      </EmailLayout>,
+    );
+
+  it.each(["javascript:alert(1)", " JaVaScRiPt:alert(1)", "data:text/html,hola", "//genstock.ar", "/descargas"])(
+    "con %s queda el texto, sin enlace",
+    async (href) => {
+      const html = await suelto(href, "ver más");
+      expect(html).toContain("ver más");
+      expect(html).not.toContain("<a ");
+      expect(html).not.toContain(href);
+    },
+  );
+
+  it("escapa la dirección y el texto", async () => {
+    const html = await suelto('https://genstock.ar/?a=1&b="><script>', "<b>ver</b>");
+    expect(html).toContain('href="https://genstock.ar/?a=1&amp;b=&quot;&gt;&lt;script&gt;"');
+    expect(html).toContain("&lt;b&gt;ver&lt;/b&gt;</a>");
+    expect(html).not.toContain("<script>");
   });
 });
 
