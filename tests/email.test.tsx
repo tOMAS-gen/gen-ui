@@ -10,6 +10,7 @@ import {
   EmailDivider,
   EmailHeading,
   EmailLayout,
+  EmailLink,
   EmailText,
   emailThemes,
   type EmailBrand,
@@ -104,6 +105,34 @@ describe("EmailButton", () => {
   it("en la versión en texto queda el enlace, para quien no ve HTML", async () => {
     const texto = toPlainText(await render(<ConPiezas marca="gen" />));
     expect(texto).toContain(ENLACE);
+  });
+});
+
+describe("EmailLink", () => {
+  const PAGINA = "https://genstock.ar/descargas";
+  const correo = (marca: EmailBrand, texto?: string) => (
+    <EmailLayout marca={marca} preview="Enlace">
+      <EmailText>
+        Descargala de <EmailLink href={PAGINA}>{texto}</EmailLink>
+      </EmailText>
+    </EmailLayout>
+  );
+
+  it.each(["gen", "genstock", "genwork"] as const)("en %s es un <a> subrayado con el color de enlace de la marca", async (marca) => {
+    const html = await render(correo(marca));
+    const enlace = html.match(/<a [^>]*>[^<]*<\/a>/)?.[0] ?? "";
+
+    expect(enlace).toContain(`href="${PAGINA}"`);
+    expect(enlace).toContain(`color:${emailThemes[marca].accentText}`);
+    expect(enlace).toMatch(/text-decoration(-line)?:underline/);
+    expect(enlace).toContain(`>${PAGINA}</a>`);
+  });
+
+  it("en la versión en texto queda la dirección, con o sin texto propio", async () => {
+    expect(toPlainText(await render(correo("gen")))).toContain(PAGINA);
+    const conTexto = toPlainText(await render(correo("gen", "la página de descargas"))).replace(/\s+/g, " ");
+    expect(conTexto).toContain("la página de descargas");
+    expect(conTexto).toContain(PAGINA);
   });
 });
 

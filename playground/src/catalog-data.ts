@@ -87,7 +87,7 @@ export const screens = [
       "Una invitación armada con las piezas de correo, tal como llega a la bandeja de entrada.",
     web: "EmailExamples.tsx",
     flutter: null,
-    parts: "EmailLayout · EmailHeading · EmailText · EmailButton · EmailCode · EmailDivider",
+    parts: "EmailLayout · EmailHeading · EmailText · EmailButton · EmailLink · EmailCode · EmailDivider",
   },
 ] as const;
 
