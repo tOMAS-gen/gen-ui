@@ -6,6 +6,7 @@ import {
   EmailDivider,
   EmailHeading,
   EmailLayout,
+  EmailLink,
   EmailText,
   type EmailBrand,
 } from "../../../src/email";
@@ -26,6 +27,9 @@ export function EjemploInvitacion({ marca = MARCA_GALERIA }: { marca?: EmailBran
       <EmailDivider />
       <EmailText muted>Si el botón no funciona, copiá este enlace en el navegador:</EmailText>
       <EmailCode>{ENLACE}</EmailCode>
+      <EmailText muted>
+        ¿Necesitás ayuda? Mirá <EmailLink href="https://saas.gen.net.ar/ayuda">cómo entrar al panel</EmailLink>.
+      </EmailText>
     </EmailLayout>
   );
 }

@@ -8,5 +8,6 @@ export * from "./EmailLayout";
 export * from "./EmailHeading";
 export * from "./EmailText";
 export * from "./EmailButton";
+export * from "./EmailLink";
 export * from "./EmailCode";
 export * from "./EmailDivider";

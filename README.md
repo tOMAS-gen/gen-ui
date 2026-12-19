@@ -76,6 +76,7 @@ const text = toPlainText(html);
 | `EmailHeading` | Título, uno por correo |
 | `EmailText` (`muted`) | Párrafo; `muted` para aclaraciones |
 | `EmailButton` (`href`) | Acción principal (también se ve en Outlook) |
+| `EmailLink` (`href`) | Enlace dentro de un párrafo; sin `children` muestra la dirección. Solo `http(s)://` |
 | `EmailCode` | Códigos y enlaces para copiar a mano |
 | `EmailDivider` | Separador |
 

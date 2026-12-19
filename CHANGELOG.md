@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.16.0 — 2026-12-19
+
+- Correo: nuevo `EmailLink`, un enlace dentro de un párrafo (color de la marca y subrayado). En la versión en texto
+  queda la dirección. Solo enlaza direcciones `http(s)://`.
+
 ## 0.15.0 — 2026-12-17
 
 - Nuevo `StageProgress`: avance por etapas al estilo de una ejecución de trabajos (girando, ✓ o ✗, tiempo de cada
