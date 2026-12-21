@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import {
+  AlertInView,
   Avatar,
   BackupCodes,
   Badge,
@@ -268,6 +269,7 @@ export function Gallery({ heading = "Componentes", showThemeToggle = true }: { h
   const [on, setOn] = useState(true);
   const [price, setPrice] = useState<number | null>(4900);
   const [priceUsd, setPriceUsd] = useState<number | null>(null);
+  const [failed, setFailed] = useState(0);
   const [framing, setFraming] = useState<PhotoFraming>({ x: 0.7, y: 0.5, zoom: 1.4 });
   const [photoShape, setPhotoShape] = useState<PhotoShape>("arch");
   const [receipt, setReceipt] = useState<File[]>([]);
@@ -379,6 +381,10 @@ export function Gallery({ heading = "Componentes", showThemeToggle = true }: { h
           <InlineAlert tone="success">Certificado renovado para menuweb.ar.</InlineAlert>
           <InlineAlert tone="warning">El disco de gen-node-02 está al 88%.</InlineAlert>
           <InlineAlert tone="info">Los procesos de esta etapa son simulados.</InlineAlert>
+          <Button size="sm" onClick={() => setFailed((n) => n + 1)}>
+            Guardar (falla)
+          </Button>
+          {failed > 0 && <AlertInView tone="danger">{`No se pudo guardar (intento ${failed}).`}</AlertInView>}
         </div>
         <Row>
           <Button onClick={() => toast("Servicio creado", "success")}>Toast éxito</Button>

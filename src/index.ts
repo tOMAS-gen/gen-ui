@@ -11,6 +11,7 @@ export * from "./components/Card";
 export * from "./components/Badge";
 export * from "./components/Tag";
 export * from "./components/Alert";
+export * from "./components/AlertInView";
 export * from "./components/BrandLogo";
 
 // Formularios

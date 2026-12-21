@@ -4,6 +4,7 @@
 
 - Nuevos `PhotoFrame` y `PhotoFrameEditor`: una foto entera dentro de un lugar con forma (rectángulo, arco, esquina o
   círculo) y proporción, y cómo acomodarla: arrastrando, con dos dedos, con el teclado o con botones.
+- Nuevo `AlertInView`: un `InlineAlert` que, si al aparecer queda fuera de la ventana, corre la pantalla lo justo.
 
 ## 0.16.0 — 2026-12-19
 
