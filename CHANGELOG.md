@@ -1,6 +1,6 @@
 # Cambios
 
-## 0.17.0 — sin publicar
+## 0.17.0 — 2026-12-21
 
 - Marca Palette Studio. `BrandLogo` suma `mark="palette"` con `layout` (`stacked` o `line`): el logotipo en curvas, que
   sigue al tema claro u oscuro. Sin `mark` es el de siempre. Nuevo `PaletteIcon`, para donde el logotipo no entra.
