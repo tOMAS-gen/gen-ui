@@ -160,7 +160,7 @@ Cada pantalla se puede compartir por URL, por ejemplo:
 | Grupo | Componentes |
 | --- | --- |
 | Base | `Button`, `ButtonLink`, `IconButton`, `LinkButton`, `ButtonRow`, `Spinner`, `Card`, `CardGrid`, `InteractiveCard`, `Badge`, `StatusPill`, `Tag`, `ColorChip`, `ColorDot`, `Avatar`, `Kbd`, `Divider`, `BrandLogo` |
-| Formularios | `Field`, `Input`, `PasswordInput`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `SearchInput`, `DatePicker`, `OtpInput`, `Combobox`, `ColorPicker`, `ColorField`, `CharLimit`, `MoneyInput`, `FileUpload` |
+| Formularios | `Field`, `Input`, `PasswordInput`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `SearchInput`, `DatePicker`, `OtpInput`, `Combobox`, `ColorPicker`, `ColorField`, `CharLimit`, `MoneyInput`, `FileUpload`, `PhotoFrame`, `PhotoFrameEditor` |
 | Dos pasos y secretos | `QrCode`, `BackupCodes`, `OneTimeSecret`, `CopyButton` |
 | Código | `InlineCode`, `CodeBlock` |
 | Servicios | `CopyField`, `DnsStatusBadge`, `UsageMeter`, `VersionList`, `LogViewer`, `StageProgress` |
@@ -202,6 +202,25 @@ Cada pantalla se puede compartir por URL, por ejemplo:
   timeZone="America/Argentina/Buenos_Aires"
 />
 ```
+
+### Acomodar una foto
+
+```tsx
+// La foto entera en un lugar con forma y proporción. El archivo no se recorta: el encuadre se guarda aparte.
+<PhotoFrame src={foto.url} alt="Ana y Julián" shape="arch" ratio="4:5" framing={{ x: 0.5, y: 0.2, zoom: 1.25 }} />
+
+// Lo mismo, para moverla y acercarla. `value` es el encuadre; `onChange` avisa con cada movimiento.
+<PhotoFrameEditor src={foto.url} alt="Ana y Julián" shape="arch" ratio="4:5" value={encuadre} onChange={setEncuadre} />
+```
+
+- `shape`: `rectangle`, `arch`, `corner` (solo la esquina de arriba a la izquierda) o `circle`. `ratio`: «ancho:alto».
+- `x` e `y` (0 a 1, desde arriba a la izquierda) son el punto que queda a la vista y `zoom` (1 a `maxZoom`, 4) cuánto se
+  acerca. Para dibujarla igual fuera de React: `object-fit: cover; object-position: x% y%; transform-origin: x% y%;
+  transform: scale(zoom)` dentro de un contenedor con `overflow: hidden`.
+- Mouse y dedo: arrastrar; con dos dedos también acerca. Teclado: con el foco en la foto, flechas (con Mayúsculas, de a
+  más) y `+`/`-`. Siempre hay botones para lo mismo. Un botón de mover queda deshabilitado si no sobra foto para ese lado.
+- Con el dedo sobre la foto la página no se corre: conviene usarlo en un `Dialog`, no en una lista larga.
+- Los textos se cambian con `labels`. Helpers: `clampFraming`, `dragFraming`, `framingOverflow`, `CENTERED_FRAMING`.
 
 ### Código: hashes, ids y comandos (0.6.0)
 

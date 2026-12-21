@@ -45,6 +45,8 @@ necesita algo que no está acá, primero se agrega a gen-ui y después se usa.
 | Registro con scroll y seguir el final | `LogViewer` | `.log-viewer` | — (nuevo) |
 | Importe con moneda | `MoneyInput` | `.money-input` | — (nuevo) |
 | Subir archivos | `FileUpload` | `.file-upload` | — (nuevo) |
+| Foto en un lugar con forma y proporción | `PhotoFrame` | `.photo-frame` | — (nuevo) |
+| Acomodar una foto (mover y acercar) | `PhotoFrameEditor` | `.photo-frame-editor` | — (nuevo) |
 | Línea de tiempo | `Timeline` | `.timeline` | — (nuevo) |
 | Código en línea (hash, id, ruta) | `InlineCode` | `.code-inline` | `<code>` con `style` en línea |
 | Código en bloque (comando, payload) | `CodeBlock` | `.code-block` | `<pre>` con `style` en línea |

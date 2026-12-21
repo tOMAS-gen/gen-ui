@@ -46,6 +46,11 @@ import {
   PageHeader,
   Pagination,
   PasswordInput,
+  PhotoFrame,
+  PhotoFrameEditor,
+  CENTERED_FRAMING,
+  type PhotoFraming,
+  type PhotoShape,
   ProgressBar,
   ProgressRing,
   PromptDialog,
@@ -102,6 +107,11 @@ const OTP_URI = `otpauth://totp/gen%20UI:persona%40ejemplo.com?secret=${OTP_SECR
 const BACKUP_CODES = ["7f3k-q9xm", "2hd8-vw4n", "p6ra-3jzc", "m9tb-x2ke", "4wqs-h7dl", "c8nv-5ryu", "j2ef-9mpa", "u5gx-6kbt"];
 
 /** Archivo de muestra con el peso pedido (no tiene contenido real). */
+/** Un dibujo apaisado, para ver qué parte queda en un lugar vertical. */
+const SAMPLE_PHOTO = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800"><rect width="1200" height="800" fill="#bfdbfe"/><circle cx="880" cy="220" r="90" fill="#f59e0b"/><path d="M0 800 320 330 560 620 780 380 1200 800Z" fill="#0f766e"/><path d="M0 800 200 600 520 800Z" fill="#134e4a"/></svg>',
+)}`;
+
 function sampleFile(name: string, type: string, size: number): File {
   const file = new File([""], name, { type });
   Object.defineProperty(file, "size", { value: size });
@@ -258,6 +268,8 @@ export function Gallery({ heading = "Componentes", showThemeToggle = true }: { h
   const [on, setOn] = useState(true);
   const [price, setPrice] = useState<number | null>(4900);
   const [priceUsd, setPriceUsd] = useState<number | null>(null);
+  const [framing, setFraming] = useState<PhotoFraming>({ x: 0.7, y: 0.5, zoom: 1.4 });
+  const [photoShape, setPhotoShape] = useState<PhotoShape>("arch");
   const [receipt, setReceipt] = useState<File[]>([]);
   const [photos, setPhotos] = useState<File[]>(() => [
     sampleFile("remito-1042.pdf", "application/pdf", 1_258_291),
@@ -489,6 +501,31 @@ export function Gallery({ heading = "Componentes", showThemeToggle = true }: { h
               </Button>
             </Row>
           </div>
+        </div>
+      </Section>
+
+      <Section id="acomodar-fotos" title="Acomodar una foto">
+        <div className="gallery-grid">
+          <PhotoFrameEditor src={SAMPLE_PHOTO} alt="Un paisaje de montañas con sol" shape={photoShape} ratio="4:5" value={framing} onChange={setFraming} />
+          <div className="gallery-stack">
+            <SegmentedControl
+              ariaLabel="Forma del lugar"
+              value={photoShape}
+              onChange={setPhotoShape}
+              options={[
+                { value: "rectangle", label: "Rectángulo" },
+                { value: "arch", label: "Arco" },
+                { value: "corner", label: "Esquina" },
+                { value: "circle", label: "Círculo" },
+              ]}
+            />
+            <h3 className="gallery-subtitle">Así queda en su lugar</h3>
+            <div style={{ width: 160 }}>
+              <PhotoFrame src={SAMPLE_PHOTO} alt="" shape={photoShape} ratio="4:5" framing={framing} />
+            </div>
+            <InlineCode>{JSON.stringify(framing)}</InlineCode>
+          </div>
+          <PhotoFrameEditor src={SAMPLE_PHOTO} alt="La misma foto, sin poder moverla" ratio="4:3" value={CENTERED_FRAMING} onChange={() => undefined} disabled />
         </div>
       </Section>
 

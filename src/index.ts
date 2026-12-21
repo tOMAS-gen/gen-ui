@@ -20,6 +20,7 @@ export * from "./components/DatePicker";
 export * from "./components/OtpInput";
 export * from "./components/MoneyInput";
 export * from "./components/FileUpload";
+export * from "./components/PhotoFrame";
 export * from "./components/Combobox";
 export * from "./components/ColorPicker";
 export * from "./components/ColorField";

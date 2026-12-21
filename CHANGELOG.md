@@ -1,5 +1,10 @@
 # Cambios
 
+## Sin publicar
+
+- Nuevos `PhotoFrame` y `PhotoFrameEditor`: una foto entera dentro de un lugar con forma (rectángulo, arco, esquina o
+  círculo) y proporción, y cómo acomodarla: arrastrando, con dos dedos, con el teclado o con botones.
+
 ## 0.16.0 — 2026-12-19
 
 - Correo: nuevo `EmailLink`, un enlace dentro de un párrafo (color de la marca y subrayado). En la versión en texto
