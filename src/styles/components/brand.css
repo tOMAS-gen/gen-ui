@@ -1,0 +1,35 @@
+/* gen-ui — marcas con logotipo dibujado (`BrandLogo mark`, `PaletteIcon`).
+ * El logotipo de texto (›gen + producto) está en shell.css. */
+.brand-mark {
+  display: block;
+  flex-shrink: 0;
+  height: auto;
+}
+/* Nunca por debajo de 140 px (en una línea) ni de 120 px (apilado): los trazos finos se pierden. */
+.brand-mark-line { width: 160px; min-width: 140px; }
+.brand-mark-stacked { width: 168px; min-width: 120px; }
+
+/* Los colores siguen al fondo, no al tema de la app: Palette puede aparecer dentro del panel de otra marca. */
+.brand-mark-palette .brand-mark-first { fill: #5c0f32; }
+.brand-mark-palette .brand-mark-second { fill: #0b7478; }
+[data-theme="dark"] .brand-mark-palette .brand-mark-first { fill: #ffd3e0; }
+[data-theme="dark"] .brand-mark-palette .brand-mark-second { fill: #5fd0cc; }
+
+.brand-icon { display: block; flex-shrink: 0; }
+.brand-icon-palette .brand-icon-tile { fill: #5c0f32; }
+.brand-icon-palette .brand-icon-letter { fill: #ffd3e0; }
+.brand-icon-palette .brand-icon-step { fill: #5fd0cc; }
+[data-theme="dark"] .brand-icon-palette .brand-icon-tile { fill: #ffd3e0; }
+[data-theme="dark"] .brand-icon-palette .brand-icon-letter { fill: #5c0f32; }
+[data-theme="dark"] .brand-icon-palette .brand-icon-step { fill: #0b7478; }
+
+/* Barra superior: el mínimo en la de 40 px, para dejarle el aire; en la de 48 entra un poco más. */
+.shell-topbar .brand-mark-line { width: 140px; }
+@media (max-width: 767px) {
+  .shell-topbar .brand-mark-line { width: 152px; }
+}
+
+/* Acceso */
+.auth-header .brand-mark-line { width: 200px; margin-bottom: var(--space-2); }
+.auth-split-logo .brand-mark-stacked { width: clamp(200px, min(20vw, 36dvh), 300px); }
+.auth-split-logo-mobile .brand-mark-stacked { width: 176px; }

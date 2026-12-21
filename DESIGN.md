@@ -9,6 +9,8 @@ los productos; sólo cambia la marca.
 - Cuerpo 14px/1.6 (13px en mobile). Título de pantalla 24/700. Título de ítem 14/600. Acciones 13/600 en
   sentence case. Rótulo de sección 11/700 en mayúsculas con 1.2px de tracking.
 - La marca aparece sólo en selección, interacción, foco y logotipo; nunca en superficies.
+- El logotipo se escribe «›gen» + producto (`BrandLogo product`). Una marca con logotipo propio (`mark`) va dibujada en
+  curvas, sin cargar sus fuentes, con un mínimo de tamaño; donde no entra va su ícono, nunca los dos juntos.
 - Oscuro con neutros acromáticos (R=G=B): `#0c0c0c`, `#151515`, `#1c1c1c`, `#262626`, borde `#272727`.
 - Claro: página `#f4f5f8`, panel `#ffffff`, campo `#f1f3f6`, borde `#d2d6de`, outline de campo `#e3e6eb`.
 - Colores de etiquetas y estados conservan su significado y no dependen de la marca.

@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import "../../src/styles/index.css";
 import "../../src/gallery/gallery.css";
 import "../../src/themes/ui.css";
+import "../../src/themes/palette-scope.css";
 import { GenUIProvider, ToastProvider } from "../../src";
 import { Gallery } from "../../src/gallery/Gallery";
 import { Catalog } from "./Catalog";

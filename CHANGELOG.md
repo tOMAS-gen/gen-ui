@@ -1,5 +1,16 @@
 # Cambios
 
+## 0.17.0 — 2026-12-21
+
+- Marca Palette Studio. `BrandLogo` suma `mark="palette"` con `layout` (`stacked` o `line`): el logotipo en curvas, que
+  sigue al tema claro u oscuro. Sin `mark` es el de siempre. Nuevo `PaletteIcon`, para donde el logotipo no entra.
+- Temas `themes/palette.css` y `themes/palette-scope.css` (`data-brand="palette"`), con contraste AA en claro y oscuro y
+  un solo rojo de peligro. Si la marca acotada abarca la pantalla entera, alcanza también a lo que se monta en `body` (menús).
+- `AuthSplit`: nueva prop `brand`, como en `AuthLayout` y `AppShell`.
+- `AppShell`: nueva prop `brandCompact`, lo que reemplaza a `brand` en la barra superior con el menú contraído.
+- Correo: marca `palette`, con su logotipo como imagen adjunta. Quien manda el correo suma `emailAttachments(marca)`, que
+  para las otras marcas viene vacía. Los correos de las demás no cambian.
+
 ## 0.16.0 — 2026-12-19
 
 - Correo: nuevo `EmailLink`, un enlace dentro de un párrafo (color de la marca y subrayado). En la versión en texto

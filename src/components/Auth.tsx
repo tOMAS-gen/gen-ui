@@ -71,6 +71,7 @@ export function GoogleButton({ children = "Continuar con Google", ...props }: Om
  */
 export function AuthSplit({
   product,
+  brand,
   eyebrow,
   headline,
   headlineAccent,
@@ -86,8 +87,10 @@ export function AuthSplit({
   aside,
   info,
 }: {
-  /** Producto para el logotipo (›gen + product). */
+  /** Producto para el logotipo (›gen + product). Ignorado si se pasa `brand`. */
   product?: string;
+  /** Otro logotipo, p. ej. `<BrandLogo mark="palette" layout="stacked" />`: en la columna de marca y, en angosto, sobre el título. */
+  brand?: ReactNode;
   /** Texto chico sobre el titular de la columna de marca. */
   eyebrow?: ReactNode;
   headline?: ReactNode;
@@ -116,7 +119,7 @@ export function AuthSplit({
   return (
     <div className={backgroundImage ? "auth-split" : "auth-split auth-split-plain"} style={style}>
       <section className="auth-split-brand">
-        <BrandLogo product={product} className="auth-split-logo" />
+        {brand ? <div className="auth-split-logo">{brand}</div> : <BrandLogo product={product} className="auth-split-logo" />}
         {(eyebrow || headline || lead || highlights) && (
           <div className="auth-split-pitch">
             {eyebrow && <p className="auth-split-eyebrow">{eyebrow}</p>}
@@ -150,7 +153,7 @@ export function AuthSplit({
       <main className="auth-split-form">
         {aside && <div className="auth-split-aside">{aside}</div>}
         <div className="auth-split-inner">
-          <BrandLogo product={product} className="auth-split-logo-mobile" />
+          {brand ? <div className="auth-split-logo-mobile">{brand}</div> : <BrandLogo product={product} className="auth-split-logo-mobile" />}
           <header className="auth-split-header">
             {Icon && (
               <span className="auth-icon">

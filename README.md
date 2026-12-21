@@ -72,7 +72,7 @@ const text = toPlainText(html);
 
 | Pieza | Para qué |
 | --- | --- |
-| `EmailLayout` (`marca`, `preview`) | Estructura: logotipo de texto (`›gen`, `›genstock`, `›genwork`; `›genui` en la galería), tarjeta y aviso "Este es un correo automático, no lo respondas." al pie |
+| `EmailLayout` (`marca`, `preview`) | Estructura: logotipo de texto (`›gen`, `›genstock`, `›genwork`; `›genui` en la galería) o dibujado (Palette Studio), tarjeta y aviso "Este es un correo automático, no lo respondas." al pie |
 | `EmailHeading` | Título, uno por correo |
 | `EmailText` (`muted`) | Párrafo; `muted` para aclaraciones |
 | `EmailButton` (`href`) | Acción principal (también se ve en Outlook) |
@@ -80,14 +80,43 @@ const text = toPlainText(html);
 | `EmailCode` | Códigos y enlaces para copiar a mano |
 | `EmailDivider` | Separador |
 
-Temas: `ui` (la identidad de gen-ui, la que usa la galería), `gen`, `genstock` y `genwork` (cada producto usa el
-suyo). Vista previa: pantalla **Correos** del catálogo (`npm run dev`, `?screen=email`), con el tema `ui`.
+Temas: `ui` (la identidad de gen-ui, la que usa la galería), `gen`, `genstock`, `genwork` y `palette` (cada producto usa
+el suyo). Vista previa: pantalla **Correos** del catálogo (`npm run dev`, `?screen=email`), con `ui` y `palette`.
+
+`palette` lleva su logotipo dibujado como imagen adjunta (los clientes de correo no muestran SVG ni `data:`). Al mandar el
+correo hay que adjuntarla; para las demás marcas la lista viene vacía:
+
+```ts
+import { emailAttachments } from "@gen/ui/email";
+await transport.sendMail({ from, to, subject, html, text, attachments: emailAttachments("palette") }); // nodemailer
+```
 
 ## Tema UI
 
 Importá `@gen/ui/themes/ui.css` después de los estilos compartidos. El color principal es `#F97316`.
 El texto usa `#C2410C` en claro y `#FB923C` en oscuro para mantener contraste. Los botones naranjas
 usan texto oscuro. Los colores semánticos de éxito, advertencia y error conservan su significado.
+
+## Marca Palette Studio
+
+Es la única con logotipo dibujado, en curvas: no hace falta cargar sus fuentes.
+
+```tsx
+import "@gen/ui/themes/palette.css"; // toda la app; o palette-scope.css + <div data-brand="palette"> para una parte
+import { AppShell, AuthSplit, BrandLogo, PaletteIcon } from "@gen/ui";
+
+<AuthSplit brand={<BrandLogo mark="palette" layout="stacked" />} … />
+<AppShell brand={<BrandLogo mark="palette" />} brandCompact={<PaletteIcon size={24} aria-label="Palette Studio" />} … />
+<NavItem icon={PaletteIcon} label="Palette Studio" … />
+```
+
+- Colores: borravino `#5C0F32` y petróleo `#0B7478` en claro; rosa `#FFD3E0` y petróleo claro `#5FD0CC` en oscuro. El
+  logotipo y el ícono cambian solos con `data-theme`. El color principal de los controles es el borravino en claro y el
+  rosa en oscuro.
+- Tamaño mínimo: 140 px de ancho en una línea, 120 px apilado. Donde no entra va el ícono (mínimo 16 px), nunca los dos
+  juntos. Aire alrededor: el alto de la «e».
+- Apilado, alineado a la izquierda; en encabezados centrados, en una línea.
+- Los títulos y controles siguen en Montserrat: Abril Fatface es para las piezas de Palette, no para la interfaz.
 
 ## Desarrollo
 
@@ -159,7 +188,7 @@ Cada pantalla se puede compartir por URL, por ejemplo:
 
 | Grupo | Componentes |
 | --- | --- |
-| Base | `Button`, `ButtonLink`, `IconButton`, `LinkButton`, `ButtonRow`, `Spinner`, `Card`, `CardGrid`, `InteractiveCard`, `Badge`, `StatusPill`, `Tag`, `ColorChip`, `ColorDot`, `Avatar`, `Kbd`, `Divider`, `BrandLogo` |
+| Base | `Button`, `ButtonLink`, `IconButton`, `LinkButton`, `ButtonRow`, `Spinner`, `Card`, `CardGrid`, `InteractiveCard`, `Badge`, `StatusPill`, `Tag`, `ColorChip`, `ColorDot`, `Avatar`, `Kbd`, `Divider`, `BrandLogo`, `PaletteIcon` |
 | Formularios | `Field`, `Input`, `PasswordInput`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `SearchInput`, `DatePicker`, `OtpInput`, `Combobox`, `ColorPicker`, `ColorField`, `CharLimit`, `MoneyInput`, `FileUpload` |
 | Dos pasos y secretos | `QrCode`, `BackupCodes`, `OneTimeSecret`, `CopyButton` |
 | Código | `InlineCode`, `CodeBlock` |

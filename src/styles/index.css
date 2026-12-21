@@ -24,6 +24,7 @@
 @import "./components/color-picker.css";
 @import "./components/layout.css";
 @import "./components/shell.css";
+@import "./components/brand.css";
 @import "./components/theme-toggle.css";
 @import "./components/auth.css";
 @import "./components/auth-split.css";

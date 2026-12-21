@@ -38,6 +38,12 @@ export function relativeLuminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+/** Contraste WCAG entre dos colores hex: de 1 (iguales) a 21. AA pide 4.5 para texto y 3 para bordes, foco e íconos. */
+export function contrastRatio(a: string, b: string): number {
+  const [light, dark] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+}
+
 /**
  * Color de texto legible sobre un fondo `hex`: blanco si el fondo es
  * oscuro, oscuro (`#111111`) si el fondo es claro.
