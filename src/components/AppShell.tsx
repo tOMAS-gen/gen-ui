@@ -64,6 +64,7 @@ export function AppShell({
   children,
   product,
   brand,
+  brandCompact,
   topbarEnd,
   sidebarTitle = "Espacio de trabajo",
 }: {
@@ -72,7 +73,10 @@ export function AppShell({
   children: ReactNode;
   /** Producto del logotipo (›gen + product). Ignorado si se pasa `brand`. */
   product?: string;
+  /** Otro logotipo en la barra superior, p. ej. `<BrandLogo mark="palette" />`. */
   brand?: ReactNode;
+  /** Lo que reemplaza a `brand` con el menú contraído (un ícono). Sin él, `brand` queda igual. */
+  brandCompact?: ReactNode;
   /** Extremo derecho de la barra superior (por defecto, el selector de tema). */
   topbarEnd?: ReactNode;
   sidebarTitle?: string;
@@ -228,7 +232,7 @@ export function AppShell({
             >
               <Menu size={20} />
             </button>
-            {brand ?? <BrandLogo product={product} />}
+            {(mini && brandCompact) || (brand ?? <BrandLogo product={product} />)}
             <div className="shell-topbar-end">{topbarEnd ?? <ThemeToggle mini />}</div>
           </header>
           <button

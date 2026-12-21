@@ -1,0 +1,40 @@
+/* Marca Palette Studio — borravino. Importar DESPUÉS de `@gen/ui/styles.css`.
+ * Sobre oscuro el borravino no se ve: manda el rosa, con texto borravino encima, como en el ícono. */
+:root {
+  --accent: #5c0f32;
+  --accent-text: #5c0f32; /* 12.27:1 sobre --bg */
+  --on-accent: #ffffff; /* 13.38:1 */
+
+  /* Un solo rojo de peligro: avisos, etiquetas, campos y botones. El fondo es opaco para que el texto se lea igual en todas
+   * las superficies. */
+  --danger: #b91c1c;
+  --danger-soft: color-mix(in srgb, var(--danger) 8%, var(--surface));
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-soft);
+  --color-danger-text: var(--danger);
+}
+
+[data-theme="dark"] {
+  --accent: #ffd3e0;
+  --accent-text: #ffd3e0; /* 14.57:1 sobre --bg */
+  --on-accent: #5c0f32; /* 9.97:1 */
+
+  --danger: #f87171;
+  --danger-soft: color-mix(in srgb, var(--danger) 8%, var(--surface));
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-soft);
+  --color-danger-text: var(--danger);
+}
+
+/* El borravino es de la familia del rojo: "peligro" se distingue por forma (borde, sin relleno). */
+.btn-danger {
+  background: transparent;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.btn-danger:hover {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}

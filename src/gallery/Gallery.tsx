@@ -6,6 +6,7 @@ import {
   Avatar,
   BackupCodes,
   Badge,
+  BrandLogo,
   Breadcrumbs,
   Button,
   Card,
@@ -45,6 +46,7 @@ import {
   MoneyInput,
   OtpInput,
   PageHeader,
+  PaletteIcon,
   Pagination,
   PasswordInput,
   PhotoFrame,
@@ -305,6 +307,32 @@ export function Gallery({ heading = "Componentes", showThemeToggle = true }: { h
       >
         <Breadcrumbs items={[{ label: "Panel", href: "#" }, { label: "Sistema" }, { label: "Componentes" }]} />
       </PageHeader>
+
+      <Section id="marca" title="Marca">
+        <h3 className="gallery-subtitle">Logotipo de texto</h3>
+        <Row>
+          <BrandLogo />
+          <BrandLogo product="ui" />
+        </Row>
+        {/* Una marca con logotipo dibujado, con su tema acotado (`themes/palette-scope.css`). */}
+        <div data-brand="palette" className="gallery-stack">
+          <h3 className="gallery-subtitle">Logotipo dibujado: Palette Studio</h3>
+          <div className="gallery-brand">
+            <BrandLogo mark="palette" layout="stacked" />
+            <BrandLogo mark="palette" />
+            <PaletteIcon size={48} aria-label="Ícono de Palette Studio" />
+            <PaletteIcon size={20} aria-label="Ícono de Palette Studio, chico" />
+          </div>
+          <Row>
+            <Button variant="primary">Primario</Button>
+            <Button variant="outline">Contorno</Button>
+            <Button variant="danger">Eliminar</Button>
+            <LinkButton>Link de acción</LinkButton>
+            <StatusPill tone="accent">Marca</StatusPill>
+          </Row>
+          <InlineAlert title="No se pudo guardar">El rojo de peligro no se confunde con el borravino.</InlineAlert>
+        </div>
+      </Section>
 
       <Section id="botones" title="Botones">
         <Row>

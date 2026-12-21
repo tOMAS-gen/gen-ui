@@ -23,6 +23,13 @@
   align-items: center;
   gap: 8px 12px;
 }
+.gallery-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px 40px;
+  padding: 16px 0;
+}
 .gallery-stack {
   display: grid;
   gap: 8px;
