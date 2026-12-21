@@ -8,12 +8,13 @@ import {
   EmailLayout,
   EmailLink,
   EmailText,
+  emailAttachments,
   type EmailBrand,
 } from "../../../src/email";
 
 const ENLACE = "https://saas.gen.net.ar/crear-contrasena?token=ejemplo";
 
-/** Como el resto del catálogo, la galería muestra solo la identidad de gen-ui, sin marcas de producto. */
+/** Como el resto del catálogo, el ejemplo principal usa la identidad de gen-ui. */
 export const MARCA_GALERIA: EmailBrand = "ui";
 
 /** Invitación de ejemplo: usa todas las piezas de `@gen/ui/email`. */
@@ -34,23 +35,37 @@ export function EjemploInvitacion({ marca = MARCA_GALERIA }: { marca?: EmailBran
   );
 }
 
+/** El navegador no tiene los adjuntos del correo: en la vista previa, cada `cid:` pasa a la imagen misma. */
+export function conAdjuntosALaVista(html: string, marca: EmailBrand): string {
+  return emailAttachments(marca).reduce(
+    (listo, { cid, contentType, content }) => listo.replaceAll(`cid:${cid}`, `data:${contentType};base64,${content}`),
+    html,
+  );
+}
+
 /** Vista previa del correo como lo arma React Email (el mismo HTML que se envía), dentro de un iframe. */
-export function EmailExamples() {
+function VistaPrevia({ marca, title }: { marca: EmailBrand; title: string }) {
   const [html, setHtml] = useState("");
 
   useEffect(() => {
     let vigente = true;
-    render(<EjemploInvitacion />).then((resultado) => {
-      if (vigente) setHtml(resultado);
+    render(<EjemploInvitacion marca={marca} />).then((resultado) => {
+      if (vigente) setHtml(conAdjuntosALaVista(resultado, marca));
     });
     return () => {
       vigente = false;
     };
-  }, []);
+  }, [marca]);
 
+  return <iframe className="email-examples-frame" title={title} srcDoc={html} />;
+}
+
+/** El correo con logotipo de texto y, abajo, con uno dibujado, que viaja como imagen adjunta. */
+export function EmailExamples() {
   return (
     <div className="email-examples">
-      <iframe className="email-examples-frame" title="Correo de invitación" srcDoc={html} />
+      <VistaPrevia marca={MARCA_GALERIA} title="Correo de invitación" />
+      <VistaPrevia marca="palette" title="Correo con logotipo dibujado (Palette Studio)" />
     </div>
   );
 }

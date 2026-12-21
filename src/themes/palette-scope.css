@@ -1,0 +1,33 @@
+/* Marca Palette Studio acotada a un subárbol: `<div data-brand="palette">`. Para apps que muestran más de una marca a la vez
+ * (p. ej. gen saas). Importar DESPUÉS del tema base de la app y de `@gen/ui/styles.css`. Los valores son los de
+ * `palette.css`. */
+[data-brand="palette"] {
+  --accent: #5c0f32;
+  --accent-text: #5c0f32;
+  --on-accent: #ffffff;
+  /* Derivados de --accent: se resuelven en :root, así que hay que recalcularlos acá. */
+  --accent-soft: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  /* El rojo de siempre: el carmesí del tema de gen saas se confunde con el borravino. */
+  --danger: #b91c1c;
+}
+
+[data-theme="dark"] [data-brand="palette"] {
+  --accent: #ffd3e0;
+  --accent-text: #ffd3e0;
+  --on-accent: #5c0f32;
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --danger: #f87171;
+}
+
+/* "Peligro" se distingue también por forma (borde, sin relleno). */
+[data-brand="palette"] .btn-danger {
+  background: transparent;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+[data-brand="palette"] .btn-danger:hover {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}

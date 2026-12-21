@@ -12,10 +12,11 @@ import {
   EmailLayout,
   EmailLink,
   EmailText,
+  emailAttachments,
   emailThemes,
   type EmailBrand,
 } from "../src/email";
-import { EjemploInvitacion, MARCA_GALERIA } from "../playground/src/examples/EmailExamples";
+import { conAdjuntosALaVista, EjemploInvitacion, MARCA_GALERIA } from "../playground/src/examples/EmailExamples";
 
 const AVISO = "Este es un correo automático, no lo respondas.";
 
@@ -90,6 +91,40 @@ function ConPiezas({ marca }: { marca: EmailBrand }) {
     </EmailLayout>
   );
 }
+
+describe("marca con logotipo dibujado (palette)", () => {
+  it("lleva el logotipo como imagen adjunta, con su nombre si no se ven imágenes, y nada de ›gen", async () => {
+    const html = await render(<Ejemplo marca="palette" />);
+    const [adjunto] = emailAttachments("palette");
+
+    expect(html).toContain(`src="cid:${adjunto.cid}"`);
+    expect(html).toContain('alt="Palette Studio"');
+    // El ejemplo nombra «›gen» en su texto: lo que no va es el logotipo.
+    expect(html).not.toContain(">›gen<");
+    expect(html).toContain(AVISO);
+    expect(html).not.toContain("var(");
+  });
+
+  it("el adjunto es un PNG al triple del tamaño en que se muestra", () => {
+    const [{ content, encoding, contentDisposition }] = emailAttachments("palette");
+    const png = Buffer.from(content, encoding);
+    const { width, height } = emailThemes.palette.logo!;
+
+    expect(contentDisposition).toBe("inline");
+    expect(png.subarray(1, 4).toString()).toBe("PNG");
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([width * 3, height * 3]);
+  });
+
+  it("las marcas con logotipo de texto no adjuntan nada", () => {
+    for (const marca of ["ui", "gen", "genstock", "genwork"] as const) expect(emailAttachments(marca)).toEqual([]);
+  });
+
+  it("el botón usa el borravino con texto blanco", async () => {
+    const html = await render(<ConPiezas marca="palette" />);
+    expect(html).toContain("background-color:#5c0f32");
+    expect(html).toContain("color:#ffffff");
+  });
+});
 
 describe("EmailButton", () => {
   it.each(["gen", "genstock", "genwork"] as const)("en %s usa el color de la marca y su texto encima", async (marca) => {
@@ -180,8 +215,14 @@ describe("EmailDivider", () => {
 });
 
 describe("correo de ejemplo de la galería", () => {
-  it("la galería de gen-ui muestra solo el tema UI, como el resto del catálogo (sin marcas de producto)", () => {
+  it("el ejemplo principal usa el tema UI, como el resto del catálogo", () => {
     expect(MARCA_GALERIA).toBe("ui");
+  });
+
+  it("en la vista previa el logotipo adjunto se ve: no queda ningún cid suelto", async () => {
+    const html = conAdjuntosALaVista(await render(<EjemploInvitacion marca="palette" />), "palette");
+    expect(html).toContain('src="data:image/png;base64,');
+    expect(html).not.toContain("cid:");
   });
 
   it("la invitación se arma con todas las piezas y el logotipo ›genui", async () => {

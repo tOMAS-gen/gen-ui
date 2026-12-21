@@ -49,7 +49,10 @@ necesita algo que no está acá, primero se agrega a gen-ui y después se usa.
 | Código en línea (hash, id, ruta) | `InlineCode` | `.code-inline` | `<code>` con `style` en línea |
 | Código en bloque (comando, payload) | `CodeBlock` | `.code-block` | `<pre>` con `style` en línea |
 | Acceso | `AuthLayout`, `AuthSplit`, `GoogleButton` | `.login-wrap`, `.auth-card`, `.auth-split*` | `.login-card` |
+| Logotipo | `BrandLogo` (`product`: ›gen + producto; `mark`: dibujado) | `.brand-logo`, `.brand-mark` | — |
+| Ícono de Palette Studio | `PaletteIcon` | `.brand-icon` | — (nuevo) |
 | Correo (estructura) | `EmailLayout` (`@gen/ui/email`) | — (estilos en línea) | — (nuevo) |
+| Correo (adjuntos de la marca) | `emailAttachments` | — | — (nuevo) |
 | Correo (contenido) | `EmailHeading`, `EmailText`, `EmailButton`, `EmailLink`, `EmailCode`, `EmailDivider` | — (estilos en línea) | — (nuevo) |
 
 ## Props
