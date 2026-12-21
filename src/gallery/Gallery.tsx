@@ -316,6 +316,7 @@ export function Gallery({ heading = "Componentes", showThemeToggle = true }: { h
             <LinkButton>Link de acción</LinkButton>
             <StatusPill tone="accent">Marca</StatusPill>
           </Row>
+          <InlineAlert title="No se pudo guardar">El rojo de peligro no se confunde con el borravino.</InlineAlert>
         </div>
       </Section>
 

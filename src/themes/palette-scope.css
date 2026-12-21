@@ -1,22 +1,36 @@
 /* Marca Palette Studio acotada a un subárbol: `<div data-brand="palette">`. Para apps que muestran más de una marca a la vez
  * (p. ej. gen saas). Importar DESPUÉS del tema base de la app y de `@gen/ui/styles.css`. Los valores son los de
  * `palette.css`. */
-[data-brand="palette"] {
+
+/* La segunda parte es para lo que se dibuja fuera del contenedor (los menús se montan en `body`): si la marca abarca la
+ * pantalla entera, porque tiene adentro el armazón o el ingreso, también vale para el resto de `body`. Una muestra suelta, como
+ * la del catálogo, no lo hace. En un navegador sin `:has`, `:is` descarta solo esa parte. */
+:is([data-brand="palette"], body:has([data-brand="palette"] :is(.shell, .auth-split, .login-wrap))) {
   --accent: #5c0f32;
   --accent-text: #5c0f32;
   --on-accent: #ffffff;
   /* Derivados de --accent: se resuelven en :root, así que hay que recalcularlos acá. */
   --accent-soft: color-mix(in srgb, var(--accent) 8%, var(--surface));
-  /* El rojo de siempre: el carmesí del tema de gen saas se confunde con el borravino. */
+  /* El carmesí del tema de gen saas se confunde con el borravino. */
+  /* Un solo rojo de peligro: avisos, etiquetas, campos y botones. El fondo es opaco para que el texto se lea igual en todas
+   * las superficies. */
   --danger: #b91c1c;
+  --danger-soft: color-mix(in srgb, var(--danger) 8%, var(--surface));
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-soft);
+  --color-danger-text: var(--danger);
 }
 
-[data-theme="dark"] [data-brand="palette"] {
+[data-theme="dark"] :is([data-brand="palette"], body:has([data-brand="palette"] :is(.shell, .auth-split, .login-wrap))) {
   --accent: #ffd3e0;
   --accent-text: #ffd3e0;
   --on-accent: #5c0f32;
   --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
   --danger: #f87171;
+  --danger-soft: color-mix(in srgb, var(--danger) 8%, var(--surface));
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-soft);
+  --color-danger-text: var(--danger);
 }
 
 /* "Peligro" se distingue también por forma (borde, sin relleno). */

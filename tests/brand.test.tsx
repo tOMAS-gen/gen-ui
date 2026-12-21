@@ -127,11 +127,13 @@ const TOKENS = leer("styles/tokens.css");
 const TEMA = leer("themes/palette.css");
 const ACOTADO = leer("themes/palette-scope.css");
 const MARCA = leer("styles/components/brand.css");
+/** La marca acotada, y `body` cuando la marca abarca la pantalla (lo que se monta en portales). */
+const ACOTADA = ':is([data-brand="palette"], body:has([data-brand="palette"] :is(.shell, .auth-split, .login-wrap)))';
 const SUPERFICIES = ["--bg", "--surface", "--field", "--floating", "--hover-soft"];
 
 describe.each([
-  { tema: "claro", base: ":root", acotado: '[data-brand="palette"]', suave: 0.08 },
-  { tema: "oscuro", base: '[data-theme="dark"]', acotado: '[data-theme="dark"] [data-brand="palette"]', suave: 0.14 },
+  { tema: "claro", base: ":root", acotado: ACOTADA, suave: 0.08 },
+  { tema: "oscuro", base: '[data-theme="dark"]', acotado: `[data-theme="dark"] ${ACOTADA}`, suave: 0.14 },
 ])("contraste AA de Palette Studio en $tema", ({ tema, base, acotado, suave }) => {
   const tokens = variables(TOKENS, base);
   const marca = variables(TEMA, base);
@@ -149,10 +151,23 @@ describe.each([
     expect(contrastRatio(marca["--on-accent"], marca["--accent"])).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("el tema acotado tiene los mismos colores, y su rojo de peligro se lee", () => {
+  it("el tema acotado tiene los mismos colores", () => {
+    expect(variables(ACOTADO, acotado)).toMatchObject(marca);
+  });
+
+  it("un solo rojo de peligro, que se lee en toda superficie y sobre su propio fondo", () => {
     const v = variables(ACOTADO, acotado);
-    expect(v).toMatchObject(marca);
-    for (const superficie of SUPERFICIES) expect(contrastRatio(v["--danger"], tokens[superficie])).toBeGreaterThanOrEqual(4.5);
+    expect(v).toMatchObject({
+      "--danger-soft": "color-mix(in srgb, var(--danger) 8%, var(--surface))",
+      "--color-danger": "var(--danger)",
+      "--color-danger-bg": "var(--danger-soft)",
+      "--color-danger-text": "var(--danger)",
+    });
+    // Las de los tokens y, en claro, las grises de gen saas.
+    const fondos = [...SUPERFICIES.map((s) => tokens[s]), ...(tema === "claro" ? ["#dfe1e6", "#eceef1", "#e4e6ea", "#e1e4e8"] : [])];
+    for (const fondo of fondos) expect(contrastRatio(v["--danger"], fondo)).toBeGreaterThanOrEqual(4.5);
+    for (const superficie of [tokens["--surface"], ...(tema === "claro" ? ["#eceef1"] : [])])
+      expect(contrastRatio(v["--danger"], mezcla(v["--danger"], superficie, 0.08))).toBeGreaterThanOrEqual(4.5);
   });
 
   it("las dos palabras del logotipo y el ícono", () => {
