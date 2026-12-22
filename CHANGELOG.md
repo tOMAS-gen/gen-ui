@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.18.0 — 2026-12-22
+
+- Nuevos `PhotoFrame` y `PhotoFrameEditor`: una foto entera dentro de un lugar con forma (rectángulo, arco, esquina o
+  círculo) y proporción, y cómo acomodarla: arrastrando, con dos dedos, con el teclado o con botones.
+- Nuevo `AlertInView`: un `InlineAlert` que, si al aparecer queda fuera de la ventana, corre la pantalla lo justo.
+
 ## 0.17.0 — 2026-12-21
 
 - Marca Palette Studio. `BrandLogo` suma `mark="palette"` con `layout` (`stacked` o `line`): el logotipo en curvas, que

@@ -128,3 +128,8 @@
   font-family: var(--font-mono-stack);
   font-size: 12px;
 }
+
+/* El margen es la barra de arriba, que queda fija y taparía el aviso. */
+.alert-in-view {
+  scroll-margin-block: 80px;
+}

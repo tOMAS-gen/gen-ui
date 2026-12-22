@@ -30,6 +30,7 @@
 @import "./components/auth-split.css";
 @import "./components/two-factor.css";
 @import "./components/file-upload.css";
+@import "./components/photo-frame.css";
 @import "./components/timeline.css";
 @import "./components/code.css";
 @import "./components/ops.css";
