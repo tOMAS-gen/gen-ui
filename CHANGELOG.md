@@ -4,6 +4,9 @@
 
 - `StatusPill`: nueva prop `wrap`, para textos largos. Lo que no entra sigue en el renglón de abajo, sin pasarse del
   ancho disponible, y el punto queda a la altura del primero. Sin `wrap` sigue en un solo renglón, como siempre.
+- `RecordRow`: si las acciones son más anchas que la fila, siguen en otro renglón en lugar de salirse. Las que entran no
+  cambian.
+- `DescriptionList`: en el celular, una palabra muy larga ya no ensancha la lista.
 
 ## 0.18.0 — 2026-12-22
 

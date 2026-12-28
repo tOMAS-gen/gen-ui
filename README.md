@@ -205,8 +205,9 @@ Cada pantalla se puede compartir por URL, por ejemplo:
 ```
 
 `StatusPill` va en un solo renglón. Con `wrap`, lo que no entra sigue abajo sin pasarse del ancho disponible. Es para
-frases o textos que arma el sistema; un estado corto va sin `wrap`, porque en una fila apretada se partiría. En las
-celdas de `DataTable` no cambia nada: son de un renglón y la tabla se desplaza.
+frases o textos que arma el sistema; un estado corto va sin `wrap`, porque en una fila apretada se partiría. No
+sirve donde el contenedor es de un solo renglón (`white-space: nowrap`): en las celdas de `DataTable` queda como sin
+`wrap` y la tabla se desplaza; en otro contenedor así, el texto se sale del fondo.
 
 ### Importes, archivos y línea de tiempo (0.5.0)
 
