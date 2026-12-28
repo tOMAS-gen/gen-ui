@@ -3,22 +3,28 @@ import { cx } from "../lib/cx";
 
 export type StatusTone = "neutral" | "success" | "warning" | "danger" | "info" | "accent";
 
-/** Pill de estado (4px de radio). `dot` agrega un punto del mismo color. */
+/**
+ * Pill de estado (4px de radio). `dot` agrega un punto del mismo color. Va en un solo renglón; con `wrap`, el
+ * texto que no entra en su lugar sigue en el renglón de abajo.
+ */
 export function StatusPill({
   tone = "neutral",
   dot,
+  wrap,
   children,
   className,
 }: {
   tone?: StatusTone;
   dot?: boolean;
+  /** Para textos largos (una frase, una fecha con horario). Los cortos se dejan sin `wrap`: en una fila apretada se partirían. */
+  wrap?: boolean;
   children: ReactNode;
   className?: string;
 }) {
   return (
-    <span className={cx("status-pill", `status-${tone}`, className)}>
+    <span className={cx("status-pill", wrap && "status-pill-wrap", `status-${tone}`, className)}>
       {dot && <span className="status-pill-dot" aria-hidden="true" />}
-      {children}
+      {wrap ? <span className="status-pill-text">{children}</span> : children}
     </span>
   );
 }
