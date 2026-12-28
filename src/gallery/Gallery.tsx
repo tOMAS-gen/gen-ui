@@ -391,6 +391,11 @@ export function Gallery({ heading = "Componentes", showThemeToggle = true }: { h
           <Badge count={7} />
           <Badge count={1200} />
         </Row>
+        <div style={{ maxWidth: 260 }}>
+          <StatusPill tone="info" dot wrap>
+            Programada para el miércoles 28/11, de 03:00 a 05:00
+          </StatusPill>
+        </div>
         <Row>
           <Tag kind="work">#proyecto</Tag>
           <Tag kind="exec">@ejecutor</Tag>

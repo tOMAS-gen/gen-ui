@@ -18,7 +18,7 @@ necesita algo que no está acá, primero se agrega a gen-ui y después se usa.
 | Campo de formulario | `Field` + `Input`/`Select`/… | `.field` | `.dialog-field` |
 | Aviso en línea | `InlineAlert` | `.alert` | `.form-error`, `.login-error` |
 | Aviso que aparece tras una acción y se deja a la vista | `AlertInView` | `.alert-in-view` | — (nuevo; en gen saas, `AvisoALaVista`) |
-| Pill de estado | `StatusPill` (`tone`) | `.status-pill` | `.status-pending`… |
+| Pill de estado | `StatusPill` (`tone`, `dot`, `wrap`) | `.status-pill` | `.status-pending`… |
 | Tabs | `Tabs` | `.tabs` | `ProjectTabs` / `.project-tabs` |
 | Tabs de rutas | `RouteTabs` | `.section-tabs` | `SettingsNav` |
 | Barra de listado | `Toolbar` | `.toolbar` | `FilterBar`, `SectorToolbar` / `.project-toolbar` |

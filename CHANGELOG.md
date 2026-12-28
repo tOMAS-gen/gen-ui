@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.19.0 — 2026-12-28
+
+- `StatusPill`: nueva prop `wrap`, para textos largos. Lo que no entra sigue en el renglón de abajo, sin pasarse del
+  ancho disponible, y el punto queda a la altura del primero. Sin `wrap` sigue en un solo renglón, como siempre.
+
 ## 0.18.0 — 2026-12-22
 
 - Nuevos `PhotoFrame` y `PhotoFrameEditor`: una foto entera dentro de un lugar con forma (rectángulo, arco, esquina o

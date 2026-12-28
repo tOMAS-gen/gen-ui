@@ -198,6 +198,16 @@ Cada pantalla se puede compartir por URL, por ejemplo:
 | Página y datos | `PageHeader`, `PageStack`, `SplitLayout`, `Steps`, `SectionPanel`, `SectionLabel`, `RecordList`, `RecordRow`, `DescriptionList`, `StatsBar`, `StatCard`, `Toolbar`, `ToolbarFilterField`, `FilterPill`, `DataTable`, `RowActions`, `Timeline` |
 | Tema y acceso | `GenUIProvider`, `ThemeScript`, `useTheme`, `ThemeToggle`, `AuthLayout`, `AuthSplit`, `GoogleButton` |
 
+### Etiquetas de estado largas (0.19.0)
+
+```tsx
+<StatusPill tone="info" dot wrap>Programada para el miércoles 28/11, de 03:00 a 05:00</StatusPill>
+```
+
+`StatusPill` va en un solo renglón. Con `wrap`, lo que no entra sigue abajo sin pasarse del ancho disponible. Es para
+frases o textos que arma el sistema; un estado corto va sin `wrap`, porque en una fila apretada se partiría. En las
+celdas de `DataTable` no cambia nada: son de un renglón y la tabla se desplaza.
+
 ### Importes, archivos y línea de tiempo (0.5.0)
 
 ```tsx
