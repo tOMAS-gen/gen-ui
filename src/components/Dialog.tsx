@@ -1,9 +1,33 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { cx } from "../lib/cx";
 import { X } from "./icons";
 import { useLabels } from "./Provider";
+
+/** En qué orden se abrieron: el último tapa a los demás. */
+const openedAt = new WeakMap<HTMLDialogElement, number>();
+let opened = 0;
+function show(el: HTMLDialogElement) {
+  openedAt.set(el, ++opened);
+  el.showModal();
+}
+
+/**
+ * Los que hay que volver a abrir porque React los ocultó sin desmontarlos (una pantalla suspendida). React repite los
+ * efectos de adentro hacia afuera: abiertos en ese orden, el de afuera taparía al de adentro. Se juntan y se abren todos
+ * al terminar, antes de dibujar, en el orden en que estaban.
+ */
+let toReopen: { el: HTMLDialogElement; stillOpen: () => boolean }[] = [];
+function reopenLater(el: HTMLDialogElement, stillOpen: () => boolean) {
+  toReopen.push({ el, stillOpen });
+  if (toReopen.length > 1) return;
+  queueMicrotask(() => {
+    const all = toReopen.sort((a, b) => openedAt.get(a.el)! - openedAt.get(b.el)!);
+    toReopen = [];
+    for (const { el, stillOpen } of all) if (el.isConnected && !el.open && stillOpen()) show(el);
+  });
+}
 
 /**
  * Diálogo sobre `<dialog>` nativo: foco atrapado, Esc cierra, scrim y retorno
@@ -11,6 +35,9 @@ import { useLabels } from "./Provider";
  *
  * Es controlado: Esc avisa con `onClose` y el diálogo se cierra cuando `open`
  * pasa a `false` (así quien lo usa puede no cerrarlo, p. ej. mientras envía).
+ *
+ * También se puede montar sólo mientras hace falta (`{ver && <Dialog open …>}`): al desmontarse se cierra
+ * antes de salir de la página, y el foco vuelve al botón que lo abrió.
  */
 export function Dialog({
   open,
@@ -46,9 +73,34 @@ export function Dialog({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (open && !el.open) el.showModal();
+    if (open && !el.open) show(el);
     if (!open && el.open) el.close();
   }, [open, nativeCloses]);
+
+  // El navegador devuelve el foco sólo con `close()`: si el diálogo sale del documento abierto, el foco se pierde.
+  // La limpieza de un layout effect corre con el elemento todavía en la página.
+  const reopen = useRef(false);
+  const wanted = useRef(open);
+  useLayoutEffect(() => {
+    wanted.current = open;
+  });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    // No se desmontó: React sólo repitió el efecto (modo estricto) o volvió a mostrar una pantalla suspendida.
+    if (reopen.current) reopenLater(el, () => wanted.current);
+    reopen.current = false;
+    return () => {
+      if (!el.open) return;
+      reopen.current = true;
+      // El aviso de este cierre llega después y no es de quien lo usa: ya lo desmontó.
+      el.addEventListener("close", (e) => e.stopImmediatePropagation(), { once: true, capture: true });
+      const active = document.activeElement;
+      const movedAway = active instanceof HTMLElement && active !== document.body && !el.contains(active);
+      el.close();
+      if (movedAway) active.focus({ preventScroll: true });
+    };
+  }, []);
 
   return (
     <dialog
