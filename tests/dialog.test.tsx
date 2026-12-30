@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { StrictMode, Suspense, use, useState } from "react";
+import { StrictMode, Suspense, use, useState, type ReactNode } from "react";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { Dialog } from "../src/components/Dialog";
 
@@ -310,5 +310,63 @@ describe("Dialog: el foco vuelve a quien lo abrió", () => {
     await tick();
     expect(dialog().open).toBe(true);
     expect(alCerrar).not.toHaveBeenCalled();
+  });
+
+  describe("varios abiertos y una pantalla que se suspende y vuelve", () => {
+    let listo!: () => void;
+    let espera: Promise<void> | null = null;
+    const Contenido = () => {
+      if (espera) use(espera);
+      return null;
+    };
+    const D = ({ title, open = true, children }: { title: string; open?: boolean; children?: ReactNode }) => (
+      <Dialog open={open} onClose={() => {}} title={title}>
+        {children ?? "contenido"}
+      </Dialog>
+    );
+    /** Los abre de a uno, suspende y vuelve. Devuelve en qué orden se reabrieron: el último queda arriba. */
+    async function idaYVuelta(ver: (abiertos: number) => ReactNode, alVolver = 2) {
+      const pantalla = (n: number) => (
+        <Suspense fallback="esperando">
+          {ver(n)}
+          <Contenido />
+        </Suspense>
+      );
+      espera = null;
+      const { rerender } = render(pantalla(1));
+      rerender(pantalla(2));
+      const orden: string[] = [];
+      const abrirModal = proto.showModal;
+      proto.showModal = function () {
+        orden.push(this.querySelector("h2")!.textContent!);
+        abrirModal.call(this);
+      };
+      try {
+        espera = new Promise((r) => (listo = r));
+        await act(async () => rerender(pantalla(2)));
+        expect(screen.getByText("esperando")).toBeTruthy();
+        if (alVolver !== 2) await act(async () => rerender(pantalla(alVolver)));
+        await act(async () => listo());
+        await tick();
+      } finally {
+        proto.showModal = abrirModal;
+      }
+      return orden;
+    }
+
+    it("anidados: el de adentro queda arriba del de afuera", async () => {
+      expect(await idaYVuelta((n) => <D title="Afuera"><D title="Adentro" open={n > 1} /></D>)).toEqual(["Afuera", "Adentro"]);
+      expect(dialog("Afuera").open && dialog("Adentro").open).toBe(true);
+    });
+
+    it("hermanos: arriba queda el último que se había abierto, aunque esté antes en la página", async () => {
+      expect(await idaYVuelta((n) => <><D title="Segundo" open={n > 1} /><D title="Primero" /></>)).toEqual(["Primero", "Segundo"]);
+    });
+
+    it("el que se cerró mientras tanto no vuelve", async () => {
+      await idaYVuelta((n) => <D title="Afuera"><D title="Adentro" open={n > 1} /></D>, 1);
+      expect(dialog("Afuera").open).toBe(true);
+      expect(dialog("Adentro").open).toBe(false);
+    });
   });
 });
