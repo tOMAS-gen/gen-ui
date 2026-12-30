@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { cx } from "../lib/cx";
 import { X } from "./icons";
 import { useLabels } from "./Provider";
@@ -11,6 +11,9 @@ import { useLabels } from "./Provider";
  *
  * Es controlado: Esc avisa con `onClose` y el diálogo se cierra cuando `open`
  * pasa a `false` (así quien lo usa puede no cerrarlo, p. ej. mientras envía).
+ *
+ * También se puede montar sólo mientras hace falta (`{ver && <Dialog open …>}`): al desmontarse se cierra
+ * antes de salir de la página, y el foco vuelve al botón que lo abrió.
  */
 export function Dialog({
   open,
@@ -49,6 +52,27 @@ export function Dialog({
     if (open && !el.open) el.showModal();
     if (!open && el.open) el.close();
   }, [open, nativeCloses]);
+
+  // El navegador devuelve el foco sólo con `close()`: si el diálogo sale del documento abierto, el foco se pierde.
+  // La limpieza de un layout effect corre con el elemento todavía en la página.
+  const reopen = useRef(false);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    // No se desmontó: React sólo repitió el efecto (modo estricto) o volvió a mostrar una pantalla suspendida.
+    if (reopen.current && !el.open) el.showModal();
+    reopen.current = false;
+    return () => {
+      if (!el.open) return;
+      reopen.current = true;
+      // El aviso de este cierre llega después y no es de quien lo usa: ya lo desmontó.
+      el.addEventListener("close", (e) => e.stopImmediatePropagation(), { once: true, capture: true });
+      const active = document.activeElement;
+      const movedAway = active instanceof HTMLElement && active !== document.body && !el.contains(active);
+      el.close();
+      if (movedAway) active.focus({ preventScroll: true });
+    };
+  }, []);
 
   return (
     <dialog
